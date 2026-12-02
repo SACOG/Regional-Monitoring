@@ -67,6 +67,7 @@ if __name__ == '__main__':
             df_prod = df_places_sub[df_places_sub['Geography'] == jurisdiction].pivot(index='Household Size', columns='Housing Tenure', values='Households').reset_index()
             df_pct  = df_places_sub[df_places_sub['Geography'] == jurisdiction].pivot(index='Household Size', columns='Housing Tenure', values='Percent'   ).reset_index()
             df_plot = df_places_sub[df_places_sub['Geography'] == jurisdiction]
+            df_plot['Percent of Households'] = round(df_plot['Percent']*100, 1)
 
             fig = rhna.make_fig(INDICATOR, params, df_plot, county, jurisdiction)
             rhna.plot_rhna(fig, county, jurisdiction, INDICATOR, params)

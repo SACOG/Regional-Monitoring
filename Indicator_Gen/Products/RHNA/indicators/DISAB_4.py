@@ -32,8 +32,8 @@ ACS_YEAR=2023
 
 if __name__ == '__main__':
 
-    gdf_zip = gpd.read_file(PATH_GDB, layer=FC_ZCTA)
-    gdf_cc  = gpd.read_file(PATH_GDB, layer=FC_JURISDICTIONS)
+    gdf_zip = gpd.read_file(PATH_GDB, layer=FC_ZCTA, engine='pyogrio')
+    gdf_cc  = gpd.read_file(PATH_GDB, layer=FC_JURISDICTIONS, engine='pyogrio')
     df_cdds = pd.read_excel(FILE_ZIPCODES, skiprows=7, sheet_name='AgeZip')
 
     gdf_zip = gdf_zip[['GEOID20', 'geometry']].rename(columns={'GEOID20':'ZIP'})

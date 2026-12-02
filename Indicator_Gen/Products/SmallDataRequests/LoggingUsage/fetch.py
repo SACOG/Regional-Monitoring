@@ -3,7 +3,7 @@
 import shutil
 from datetime import datetime
 import chardet
-
+from tqdm import tqdm
 
 def get_prev_month():
 
@@ -49,7 +49,7 @@ def write_downloaded_files_to_txt(log_files):
     dt_errors={}
     encodings={}
     with open("I:\Projects\Josh\Regional Monitoring\LoggingUsage\download_log_files\_DownloadedFiles.txt", "w") as file:
-        for filelist in log_files:
+        for filelist in tqdm(log_files):
             try:
                 encoding = detect_encoding(filelist)
                 encodings[filelist] = encoding

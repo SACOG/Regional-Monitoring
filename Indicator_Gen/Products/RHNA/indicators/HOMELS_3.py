@@ -28,28 +28,20 @@ if __name__ == '__main__':
     files = [f for f in files if '.xlsx' in str(f)]
 
     files_to_geography = {
-        'CoC_PopSub_CoC_CA-503-2024_CA_2024':'Sacramento City and County'
-        , 'CoC_PopSub_CoC_CA-515-2024_CA_2024': 'Roseville, Rocklin/Placer County'
-        , 'CoC_PopSub_CoC_CA-521-2024_CA_2024': 'Davis, Woodland/Yolo County'
-        , 'CoC_PopSub_CoC_CA-524-2024_CA_2024': 'Yuba City & County/Sutter County'
-        , 'CoC_PopSub_CoC_CA-525-2024_CA_2024': 'El Dorado County'
+          'CoC_PopSub_CoC_CA-503-2025_CA_2025':'Sacramento City and County'
+        , 'CoC_PopSub_CoC_CA-515-2025_CA_2025': 'Roseville, Rocklin/Placer County'
+        , 'CoC_PopSub_CoC_CA-521-2025_CA_2025': 'Davis, Woodland/Yolo County'
+        , 'CoC_PopSub_CoC_CA-524-2025_CA_2025': 'Yuba City & County/Sutter County'
+        , 'CoC_PopSub_CoC_CA-525-2025_CA_2025': 'El Dorado County'
     }
 
     list_df = []
     for file in tqdm(files):
-        df = pd.read_excel(file, skiprows=58)
+        df = pd.read_excel(file, skiprows=50)
 
-        if file.stem == 'CoC_PopSub_CoC_CA-503-2024_CA_2024':
-            cols_to_keep = ['Summary of all other populations reported:', 'Unnamed: 7', 'Unnamed: 9', 'Unnamed: 13']
-        else:
-            cols_to_keep = ['Summary of all other populations reported:', 'Unnamed: 7', 'Unnamed: 9', 'Unnamed: 12']
-        
+        cols_to_keep = ['Unnamed: 1', 'Unnamed: 7', 'Unnamed: 9', 'Unnamed: 14']
         df = df[cols_to_keep]
-
-        if file.stem == 'CoC_PopSub_CoC_CA-503-2024_CA_2024':
-            df = df.rename(columns={'Summary of all other populations reported:':'Characteristic', 'Unnamed: 7':'Sheltered - Emergency Shelter', 'Unnamed: 9':'Sheltered - Transitional Housing', 'Unnamed: 13':'Unsheltered'})
-        else:
-            df = df.rename(columns={'Summary of all other populations reported:':'Characteristic', 'Unnamed: 7':'Sheltered - Emergency Shelter', 'Unnamed: 9':'Sheltered - Transitional Housing', 'Unnamed: 12':'Unsheltered'})
+        df = df.rename(columns={'Unnamed: 1':'Characteristic', 'Unnamed: 7':'Sheltered - Emergency Shelter', 'Unnamed: 9':'Sheltered - Transitional Housing', 'Unnamed: 14':'Unsheltered'})
 
         df = df.dropna()
         str_to_keep = 'Severely Mentally Ill|Chronic Substance Abuse|HIV/AIDS|Veterans|Victims of Domestic Violence'

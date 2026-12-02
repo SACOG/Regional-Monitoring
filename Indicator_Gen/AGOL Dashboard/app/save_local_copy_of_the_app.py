@@ -24,7 +24,7 @@ if __name__ == '__main__':
     exp_live = item.get_data(try_json=True)
 
     if EXPORT:
-        with open(PATH_OUT+'\\exp_live_202606.txt', "w") as file:
+        with open(PATH_OUT+'\\exp_live_202610.txt', "w") as file:
             json.dump(exp_live, file, indent=4)
-        with open(PATH_OUT+"\\exp_draft_202606.txt", "w") as file:
+        with open(PATH_OUT+"\\exp_draft_202610.txt", "w") as file:
             json.dump(exp_draft, file, indent=4)

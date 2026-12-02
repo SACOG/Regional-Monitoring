@@ -14,7 +14,7 @@ import json
 import sys
 
 sys.path.append(str(Path(__file__).parent.parent.parent.parent.parent/'config'))
-import help
+import helpers
 
 sys.path.append(str(Path(__file__).parent.parent))
 import get
@@ -57,8 +57,8 @@ EXPORT=True
 
 
 
-ACS=False
-PUMS=True
+ACS=True
+PUMS=False
 SUBJECT=False
 DP=False
 DEC=False
@@ -66,7 +66,7 @@ LEHD=False
 CPS=False
 
 
-END_YEAR=2024
+END_YEAR=2025
 
 
 
@@ -75,15 +75,11 @@ END_YEAR=2024
 
 if __name__ == '__main__':
     
-    print('\n'*2)
-
 
 
     if ACS:
 
-        print('\n'*2)
-        print('ACS ------------------------------------------------------------------------------------------------------------------------')
-        print('\n'*2)
+        print('\n\n\nACS ------------------------------------------------------------------------------------------------------------------------\n\n')
 
         ## ACS5 ---
         ## Organize list of all variables from all years into one nice table
@@ -120,7 +116,7 @@ if __name__ == '__main__':
         # Use urllib package to make request to Census API (requesting for table of all variables sampled on the given year)
         # Do some cleaning, reshaping, etc... to make nice for use in data pipelines
 
-        years_to_import = help.sequence(2005, END_YEAR, 1)
+        years_to_import = helpers.sequence(2005, END_YEAR, 1)
         years_to_import.remove(2020)
         list_df = []
 
@@ -187,10 +183,7 @@ if __name__ == '__main__':
 
     if PUMS:
 
-        print('\n'*2)
-        print('PUMS ------------------------------------------------------------------------------------------------------------------------')
-        print('\n'*2)
-
+        print('\n\n\nPUMS ------------------------------------------------------------------------------------------------------------------------\n\n')
 
         ## PUMS1 ---
         # initialize empty list to store data frames
@@ -202,11 +195,9 @@ if __name__ == '__main__':
             # append to list
         # concatenate all data frames together
 
-        print('\n'*2)
-        print('Importing PUMS variables tables by year...')
-        print()
+        print('\n\nImporting PUMS variables tables by year...\n')
 
-        years = help.sequence(2005, END_YEAR, 1)
+        years = helpers.sequence(2005, END_YEAR, 1)
         years.remove(2020)
         list_df_pums = []
 
@@ -246,9 +237,7 @@ if __name__ == '__main__':
 
         # concatenate all data frames together
 
-        print('\n'*2)
-        print('Cleaned PUMS variables table:')
-        print()
+        print('\n\nCleaned PUMS variables table:\n')
 
         list_df_years = []
 
@@ -319,11 +308,9 @@ if __name__ == '__main__':
             # append to list
         # concatenate all data frames together
 
-        print('\n'*2)
-        print('Importing PUMS variables tables by year...')
-        print()
+        print('\n\nImporting PUMS variables tables by year...\n')
 
-        years = help.sequence(2020, 2020, 1)
+        years = helpers.sequence(2020, 2020, 1)
         list_df_pums = []
 
         for year in tqdm(years):
@@ -362,9 +349,7 @@ if __name__ == '__main__':
 
         # concatenate all data frames together
 
-        print('\n'*2)
-        print('Cleaned PUMS variables table:')
-        print()
+        print('\n\nCleaned PUMS variables table:\n')
 
         list_df_years = []
 
@@ -456,9 +441,7 @@ if __name__ == '__main__':
 
     if SUBJECT:
             
-        print('\n'*2)
-        print('SUBJECT ------------------------------------------------------------------------------------------------------------------------')
-        print('\n'*2)
+        print('\n\n\nSUBJECT ------------------------------------------------------------------------------------------------------------------------\n\n')
 
         ## ACS5 ---
         ## Organize list of all variables from all years into one nice table
@@ -497,7 +480,7 @@ if __name__ == '__main__':
         # Use urllib package to make request to Census API (requesting for table of all variables sampled on the given year)
         # Do some cleaning, reshaping, etc... to make nice for use in data pipelines
 
-        years_to_import = help.sequence(2010, END_YEAR, 1)
+        years_to_import = helpers.sequence(2010, END_YEAR, 1)
         years_to_import.remove(2020)
         list_df = []
 
@@ -572,9 +555,7 @@ if __name__ == '__main__':
 
     if DP:
 
-        print('\n'*2)
-        print('DP ------------------------------------------------------------------------------------------------------------------------')
-        print('\n'*2)
+        print('\n\nDP ------------------------------------------------------------------------------------------------------------------------\n\n')
 
         ## ACS5 ---
         ## Organize list of all variables from all years into one nice table
@@ -582,7 +563,7 @@ if __name__ == '__main__':
         # Use urllib package to make request to Census API (requesting for table of all variables sampled on the given year)
         # Do some cleaning, reshaping, etc... to make nice for use in data pipelines
 
-        years_to_import = help.sequence(2020, 2020, 1)
+        years_to_import = helpers.sequence(2020, 2020, 1)
         list_df = []
 
         for year in tqdm(years_to_import):
@@ -611,8 +592,8 @@ if __name__ == '__main__':
         # Use urllib package to make request to Census API (requesting for table of all variables sampled on the given year)
         # Do some cleaning, reshaping, etc... to make nice for use in data pipelines
 
-        years_to_import = help.sequence(2005, END_YEAR, 1)
-        # years_to_import = help.sequence(2019, 2021, 1)
+        years_to_import = helpers.sequence(2005, END_YEAR, 1)
+        # years_to_import = helpers.sequence(2019, 2021, 1)
         years_to_import.remove(2020)
         list_df = []
 
@@ -681,10 +662,7 @@ if __name__ == '__main__':
 
     if DEC:
 
-        print('\n'*2)
-        print('DEC ------------------------------------------------------------------------------------------------------------------------')
-        print('\n'*2)
-
+        print('\n\nDEC ------------------------------------------------------------------------------------------------------------------------\n\n')
 
 
         # Importing
@@ -720,9 +698,7 @@ if __name__ == '__main__':
 
     if LEHD:
 
-        print('\n'*2)
-        print('LEHD ------------------------------------------------------------------------------------------------------------------------')
-        print('\n'*2)
+        print('\n\nLEHD ------------------------------------------------------------------------------------------------------------------------\n\n')
 
         # Importing
 
@@ -806,7 +782,7 @@ if __name__ == '__main__':
     #                 url_to_import = f"https://api.census.gov/data/{year}/cps/foodsec/aug/variables.json"
     #             if year in [2000]:
     #                 url_to_import = f"https://api.census.gov/data/{year}/cps/foodsec/sep/variables.json"
-    #             if year in help.sequence(2001, END_YEAR, 1):
+    #             if year in helpers.sequence(2001, END_YEAR, 1):
     #                 url_to_import = f"https://api.census.gov/data/{year}/cps/foodsec/dec/variables.json"
                     
     #             with urllib.request.urlopen(url_to_import) as url:

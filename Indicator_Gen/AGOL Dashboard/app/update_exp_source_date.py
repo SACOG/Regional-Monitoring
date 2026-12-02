@@ -82,11 +82,11 @@ def tag_recently_updated(exp_draft, indicator, yaml_exp):
 
 # Main --------------------------------------------------------------------------------------------------------------------------------------
 
-UPDATE = False
+UPDATE=False
 
 
 # indicator = 'Production_1'
-indicator = ['Safety_1']
+indicator = ['Transit_1', 'Transit_2']
 
 if __name__ == '__main__':
 

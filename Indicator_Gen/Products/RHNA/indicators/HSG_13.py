@@ -13,31 +13,25 @@ sys.path.append(str(Path(__file__).parent.parent/'config'))
 import rhna
 
 
+ZILLOW_MAX_YEAR=2025
+MAX_ACS_YEAR=2024
+
 def extrapolate_weights(df):
-    df_temp  = df[df['Year'] == 2023]
-    df_temp2 = df[df['Year'] == 2023]
-    df_temp ['Year'] = 2024
-    df_temp2['Year'] = 2025
-    df_temp3  = df[df['Year'] == 2009]
-    df_temp4  = df[df['Year'] == 2009]
-    df_temp5  = df[df['Year'] == 2009]
-    df_temp6  = df[df['Year'] == 2009]
-    df_temp7  = df[df['Year'] == 2009]
-    df_temp8  = df[df['Year'] == 2009]
-    df_temp9  = df[df['Year'] == 2009]
-    df_temp10 = df[df['Year'] == 2009]
-    df_temp11 = df[df['Year'] == 2009]
-    df_temp3['Year'] = 2008
-    df_temp4['Year'] = 2007
-    df_temp5['Year'] = 2006
-    df_temp6['Year'] = 2005
-    df_temp7['Year'] = 2004
-    df_temp8['Year'] = 2003
-    df_temp9['Year'] = 2002
-    df_temp10['Year'] = 2001
-    df_temp11['Year'] = 2000
-    df = pd.concat([df, df_temp, df_temp2, df_temp3, df_temp4, df_temp5, df_temp6, df_temp7, df_temp8, df_temp9, df_temp10, df_temp11])
-    return df
+    dfs = [df]
+
+    df_acs_min = df[df["Year"] == 2009]
+    for year in range(2000, 2009):
+        df_temp = df_acs_min.copy()
+        df_temp["Year"] = year
+        dfs.append(df_temp)
+
+    df_acs_max = df[df["Year"] == MAX_ACS_YEAR]
+    for year in range(MAX_ACS_YEAR, MAX_ACS_YEAR+5):
+        df_temp = df_acs_max.copy()
+        df_temp["Year"] = year
+        dfs.append(df_temp)
+
+    return pd.concat(dfs, ignore_index=True)
 
 
 def clean_zhvi(df, df_codes, df_w):
@@ -46,28 +40,37 @@ def clean_zhvi(df, df_codes, df_w):
     df_w = df_w[df_w['Race/Ethnicity'] == 'All'][['NAME', 'Year', 'Households']].rename(columns={'NAME':'Jurisdiction'})
 
     df_codes = df_codes[df_codes['MPO'] == 'SACOG'][['NAME', 'Incorporated']].drop_duplicates().rename(columns={'NAME':'Jurisdiction'}).reset_index(drop=True)
-    df_codes['Jurisdiction'] = df_codes['Jurisdiction'].str.replace(' city', '')
-    df_codes['Jurisdiction'] = df_codes['Jurisdiction'].str.replace(' CDP' , '')
-    df_codes['Jurisdiction'] = df_codes['Jurisdiction'].str.replace(' town', '')
+    df_codes['Jurisdiction'] = df_codes['Jurisdiction'].str.replace(r"( city| CDP| town)$", '', regex=True)
 
-    df = df.rename(columns={'RegionName':'Jurisdiction'})
-    df = df[df['CountyName'].isin(['El Dorado County', 'Placer County', 'Sacramento County', 'Sutter County', 'Yolo County', 'Yuba County'])]
-    df = df.drop(['RegionID', 'SizeRank', 'RegionType', 'StateName', 'State', 'Metro'], axis=1)
-    df = df.melt(id_vars=['Jurisdiction', 'CountyName'], var_name='date_', value_name='ZHVI')
-    df = df.merge(df_codes, on='Jurisdiction', how='left')
-    df['date_'] = pd.to_datetime(df['date_'])
-    df['Year'] = df['date_'].dt.year
-    df = df.drop('date_', axis=1)
 
-    df = df.merge(df_w, on=['Jurisdiction', 'Year'], how='left')
-    df = df.dropna(subset=['Households', 'ZHVI']).reset_index(drop=True)
+    df = (
+            df
+                [df['CountyName'].isin(['El Dorado County', 'Placer County', 'Sacramento County', 'Sutter County', 'Yolo County', 'Yuba County'])]
+                .drop(columns=['RegionID', 'SizeRank', 'RegionType', 'StateName', 'State', 'Metro'])
+                .melt(id_vars=['RegionName', 'CountyName'], var_name='date_', value_name='ZHVI')
+                .rename(columns={'RegionName':'Jurisdiction'})
+                .merge(df_codes, on='Jurisdiction', how='left')
+        )
+    df['Year'] = pd.to_datetime(df['date_']).dt.year
+    df = (
+            df
+                [df['Year']<=ZILLOW_MAX_YEAR]
+                .drop(columns=['date_'])
+                .merge(df_w, on=['Jurisdiction', 'Year'], how='left')
+                .dropna(subset=['Households', 'ZHVI'])
+                .reset_index(drop=True)
+        )
     df.loc[df['Incorporated'] != 'Yes', 'Jurisdiction'] = 'Unincorporated'
 
     def wm(x):
         return np.average(x, weights = df.loc[x.index, "Households"])
-    # wm = lambda x: np.average(x, weights = df.loc[x.index, "Households"])
-    df = df.groupby(['CountyName', 'Jurisdiction', 'Year'], as_index=False).agg(ZHVI=('ZHVI', wm))
-    df = df.sort_values(['CountyName', 'Jurisdiction', 'Year'], ascending=[True, True, True]).reset_index(drop=True)
+    df = (
+            df
+                .groupby(['CountyName', 'Jurisdiction', 'Year'], as_index=False)
+                .agg(ZHVI=('ZHVI', wm))
+                .sort_values(['CountyName', 'Jurisdiction', 'Year'], ascending=[True, True, True])
+                .reset_index(drop=True)
+        )
     
     return df
 

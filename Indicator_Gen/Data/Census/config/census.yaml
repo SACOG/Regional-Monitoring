@@ -177,6 +177,7 @@ Indicators:
         TEN: Mortgage Status
     Labor_1:
       export_loc: 'Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Data\Vibrant and Inclusive Places\Economy\Labor Force\Labor_1 Participation Rate'
+      # export_loc: 'Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Products\Chamber Study Missions\2027\mnr_outputs'
       sample: ACS
       number_of_variables: 4
       percentages: True
@@ -207,6 +208,7 @@ Indicators:
       race: False
     Cost_6:
       export_loc: 'Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Data\Vibrant and Inclusive Places\Development\Housing Cost\Cost_6 Housing Cost Burden'
+      # export_loc: 'Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Products\Chamber Study Missions\2027\mnr_outputs'
       sample: PUMS
       number_of_variables: 3
       percentages: True
@@ -560,6 +562,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Population
+      variable: False
+      race: True
     POPEMP_3:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -569,6 +573,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Population
+      variable: False
+      race: True
     POPEMP_4:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ['ACS', 'DEC']
@@ -578,6 +584,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Population
+      variable: Age Group
+      race: False
     POPEMP_5:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -587,6 +595,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Population
+      variable: Location 1 Year Ago
+      race: False
     POPEMP_6:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -596,6 +606,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Population
+      variable: Industry
+      race: False
     POPEMP_7:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -605,6 +617,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Population
+      variable: Occupation
+      race: False
     POPEMP_8:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -614,6 +628,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Population
+      variable: Class of Worker
+      race: False
     POPEMP_9:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -623,6 +639,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Population
+      variable: Class of Worker
+      race: False
     POPEMP_10a:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -632,6 +650,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Population
+      variable: Earnings
+      race: False
     POPEMP_10b:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -641,6 +661,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Population
+      variable: Earnings
+      race: False
     POPEMP_16:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -650,6 +672,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Housing Tenure
+      race: False
     POPEMP_17:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ['ACS', 'DEC']
@@ -659,6 +683,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Housing Tenure
+      race: False
     POPEMP_18a:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -668,6 +694,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Age Group
+      race: False
     POPEMP_18b:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -677,6 +705,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Age Group
+      race: False
     POPEMP_19a:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -686,6 +716,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Year Moved to Current Residence
+      race: False
     POPEMP_19b:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -695,6 +727,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Year Moved to Current Residence
+      race: False
     POPEMP_20:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -704,6 +738,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Housing Tenure
+      race: True
     POPEMP_22:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -713,6 +749,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Housing Type
+      race: False
     POPEMP_23:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -722,6 +760,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Household Type
+      race: False
     POPEMP_24:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -731,7 +771,9 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
-    POPEMP_27:
+      variable: Household Type
+      race: False
+    POPEMP_26:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ['SUBJECT', 'DEC']
       MOE_threshold: 0.05
@@ -740,6 +782,8 @@ Indicators:
       weighted_by: Population
       adjust_cpi: False
       metric: Median Age
+      variable: False
+      race: False
     HSG_2:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -749,6 +793,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Occupancy Status
+      race: False
     HSG_3:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -758,6 +804,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Vacancy Type
+      race: False
     HSG_4:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -767,6 +815,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Year Built
+      race: False
     HSG_5:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -776,6 +826,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Number of Bedrooms
+      race: False
     HSG_6a:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -785,6 +837,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Housing Issue
+      race: False
     HSG_6b:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -794,6 +848,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Housing Issue
+      race: False
     HSG_7:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -803,6 +859,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Home Value
+      race: False
     HSG_9:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -812,6 +870,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Rent Price
+      race: False
     HSG_10:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -821,15 +881,22 @@ Indicators:
       weighted_by: Households
       adjust_cpi: True
       metric: 'Median Contract Rent'
+      variable: False
+      race: False
     HSG_12:
-      export_loc: 'I:\Projects\Josh\RHNA\Data'
+      # export_loc: 'I:\Projects\Josh\RHNA\Data'
+      export_loc: 'Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Products\Small Data Requests\2026\TACnov10'
       sample: ACS
       MOE_threshold: 0.05
       number_of_variables: 5
       percentages: False
       weighted_by: Households
       adjust_cpi: True
+      variable: Number of Bedrooms
+      race: False
       metric: 'Median Gross Rent'
+      variable: Unit Size
+      race: False
     OVER_3:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -839,6 +906,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Overcrowding
+      race: True
     OVER_6:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -848,6 +917,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Cost Burden
+      race: False
     OVER_7:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -857,6 +928,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Cost Burden
+      race: False
     LGFEM_1:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -866,6 +939,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Household Size
+      race: False
     LGFEM_2:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -875,6 +950,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Household Size
+      race: False
     LGFEM_4:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -884,6 +961,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Household Type
+      race: False
     LGFEM_5:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -893,6 +972,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Family Status
+      race: False
     SEN_2:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -911,6 +992,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Population
+      variable: Age Group
+      race: True
     DISAB_1:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -929,6 +1012,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Population
+      variable: Disability Type
+      race: False
     DISAB_3:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -938,6 +1023,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Population
+      variable: Disability Status
+      race: False
     ELI_3:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -946,7 +1033,9 @@ Indicators:
       percentages: True
       weighted_by: False
       adjust_cpi: False
-      metric: Population Below Poverty
+      metric: Population
+      variable: Poverty Status
+      race: True
     ELI_4:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: 'DP'
@@ -956,6 +1045,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Households
+      variable: Income Bracket
+      race: False
     AFFH_2:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -965,6 +1056,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Population
+      variable: False
+      race: True
     AFFH_3:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -974,6 +1067,8 @@ Indicators:
       weighted_by: False
       adjust_cpi: False
       metric: Population
+      variable: English Proficiency
+      race: False
     AFFH_5:
       export_loc: 'I:\Projects\Josh\RHNA\Data'
       sample: ACS
@@ -1163,6 +1258,9 @@ Indicators:
       adjust_cpi: False
       weighted_by: False
       metric: Population
+      race: True
+      variable:
+        RAC1P: Race/Ethnicity
     Total_Households:
       export_loc: 'I:\Projects\Josh\Regional Monitoring\weights'
       sample: ['ACS', 'DEC']
@@ -1172,6 +1270,9 @@ Indicators:
       adjust_cpi: False
       weighted_by: False
       metric: Households
+      race: True
+      variable:
+        RAC1P: Race/Ethnicity
 
   CERF:
     WPT_Commute_1:
@@ -1249,6 +1350,18 @@ Indicators:
       race: False
       variable:
         BLD: Building Type
+    TAC_1:
+      export_loc: 'Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Products\Small Data Requests\2026\TACnov10'
+      sample: PUMS
+      MOE_threshold: 0.05
+      number_of_variables: 1
+      percentages: False
+      weighted_by: False
+      metric: households
+      adjust_cpi: False
+      requested_by: 'Chelsea'
+      race: False
+      variable: False
 
 
 Samples:
@@ -1289,7 +1402,7 @@ Samples:
       - Congressional Districts
       - States
       - National
-      years_available: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024]
+      years_available: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025]
   DP:
     ACS5:
       geographies_available:
@@ -1313,7 +1426,7 @@ Samples:
       - Congressional Districts
       - States
       - National
-      years_available: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024]
+      years_available: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025]
   PUMS:
     ACS5:
       geographies_available:
@@ -1346,7 +1459,7 @@ Samples:
       - Congressional Districts
       - States
       - National
-      years_available: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024]
+      years_available: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025]
   LEHD: # Samples should maybe be QWI but gonna do RE, SA, SE
     RE: 
       geographies_available:

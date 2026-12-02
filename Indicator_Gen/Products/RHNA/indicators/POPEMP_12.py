@@ -26,7 +26,8 @@ INDICATOR = Path(__file__).stem
 params = yaml_file[INDICATOR]
 
 
-FILE_LODES = Path(r'I:\Projects\Josh\Regional Monitoring') / 'LEHD_LODESmappings.xlsx'
+PATH_RAC = Path(r'I:\Projects\Josh\Regional Monitoring\Task 9. Collect new data\Census\LEHD\LODES\RAC')
+FILE_LODES = Path(r'I:\Projects\Josh\Regional Monitoring\Task 9. Collect new data\Census\LEHD\LODES') / 'LEHD_LODESmappings.xlsx'
 FILE_CW = Path(r'I:\Projects\Josh\Geospatial Data') / 'crosswalks' / 'Census_2020_BG_Jurisdiction.csv'
 
 BASE_YEAR = 2002
@@ -54,20 +55,28 @@ if __name__ == '__main__':
     list_df = []
 
     for year in tqdm(years):
-        url = f'https://lehd.ces.census.gov/data/lodes/LODES8/ca/rac/ca_rac_S000_JT00_{year}.csv.gz'
-        data = rhna.import_gz_from_url(url)
-        df = pd.read_csv(io.StringIO(data.decode('utf-8')))
-        df['Year'] = year
+
+        file_rac = PATH_RAC/f'LEHD_LODES_RAC_CA_S000_JT00_{year}.csv'
+        if file_rac.is_file():
+            df = pd.read_csv(file_rac)
+        else:
+            url = f'https://lehd.ces.census.gov/data/lodes/LODES8/ca/rac/ca_rac_S000_JT00_{year}.csv.gz'
+            data = rhna.import_gz_from_url(url)
+            df = pd.read_csv(io.StringIO(data.decode('utf-8')))
+            df['Year'] = year
+            df.to_csv(file_rac, index=False)
+
         df['block_group'] = df['h_geocode'].astype('str')
         df['block_group'] = df['block_group'].str[0:11]
-        df = df[df['block_group'].isin(df_map['Geographic_Code_Identifier'].unique())]
-        df = df.merge(df_map, left_on='block_group', right_on='Geographic_Code_Identifier')
-        df = df.drop(['h_geocode', 'createdate', 'block_group', 'Geographic_Code_Identifier'], axis=1)
-        df = df.groupby(['Year', 'COUNTY', 'JURIS'], as_index=False).sum()
-        df = df.melt(id_vars=['Year', 'COUNTY', 'JURIS'], var_name='job_sector_code', value_name='Number of Job Holders')
-        df = df.merge(df_lodes, on='job_sector_code', how='left')
-        df = df[df['job_sector_code'].isin(job_sectors)]
-        df = df.reset_index(drop=True)
+        df = (
+                df[df['block_group'].isin(df_map['Geographic_Code_Identifier'].unique())]
+                    .merge(df_map, left_on='block_group', right_on='Geographic_Code_Identifier')
+                    .drop(columns=['h_geocode', 'createdate', 'block_group', 'Geographic_Code_Identifier'])
+                    .groupby(['Year', 'COUNTY', 'JURIS'], as_index=False).sum()
+                    .melt(id_vars=['Year', 'COUNTY', 'JURIS'], var_name='job_sector_code', value_name='Number of Job Holders')
+                    .merge(df_lodes, on='job_sector_code', how='left')
+            )
+        df = df[df['job_sector_code'].isin(job_sectors)].reset_index(drop=True)
         
         df['Desc_clean'] = df['Desc'].apply(re_remove_pre)
         df['Desc_clean'] = df['Desc_clean'].str[:-1]
@@ -85,14 +94,10 @@ if __name__ == '__main__':
             , df['Desc_clean'].isin(['Retail Trade'])
             , df['Desc_clean'].isin(['Utilities', 'Transportation and Warehousing'])
         ]
-
         choices = ['Agriculture & Natural Resources', 'Arts, Recreation, & Other', 'Construction', 'Financial & Leasing', 'Government', 'Health & Educational Services'
                 , 'Information', 'Manufacturing & Wholesale', 'Professional & Managerial Services', 'Retail', 'Transportation & Utilities']
-
         df['Industry'] = np.select(conditions, choices, default='No')
-
         df = df.groupby(['Year', 'COUNTY', 'JURIS', 'Industry'], as_index=False)['Number of Job Holders'].sum()
-
         df.loc[df['JURIS'].str.contains('County'), 'JURIS'] = 'Unincorporated'
 
         list_df.append(df)

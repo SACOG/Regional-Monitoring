@@ -37,7 +37,7 @@ FILE_API = Path(__file__).parent/'config'/'api_key.txt'
 
 
 
-RERUN=False
+RERUN=True
 EXPORT=True
 
 
@@ -54,7 +54,6 @@ if __name__ == '__main__':
     # Send API requests
     df_census = get.get_data_any(api_key, params)
     display(df_census)
-
 
     # Export
     if EXPORT:

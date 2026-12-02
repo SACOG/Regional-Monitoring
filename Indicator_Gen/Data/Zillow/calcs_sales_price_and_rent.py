@@ -9,7 +9,7 @@ Cost_2 = rent price (ZORI)
 1) Go to https://www.zillow.com/research/data/ in your browser
 2a) Under the "HOME VALUES" section, under "Data Type", select "ZHVI All Homes (SFR, Condo/Co-op) Time Series, Smoothed, Seasonally Adjusted($)" and click "Download" for every geography (except for State)
 2b) Under the "RENTALS" section, under "Data Type", select "ZORI (Smoothed): All Homes Plus Multifamily Time Series ($)" and click "Download" for every geography
-3) Copy downloaded files over to I:\Projects\Josh\Regional Monitoring\Task 9. Collect new data\Zillow
+3) Copy downloaded files over to P:\Data\Zillow
 4) Set EXPORT=False if doing a test run, set EXPORT=True if ready to overwrite old files with updated Zillow data
 5) Run Python file in Terminal
 
@@ -38,8 +38,8 @@ warnings.filterwarnings("ignore")
 
 def process_nonmpo(df):
 
-    metros = ['Sacramento-Roseville-Folsom, CA', 'Yuba City, CA']
     print()
+    metros = ['Sacramento-Roseville-Folsom, CA', 'Yuba City, CA']
 
     # Load CSV file
     # Subset and rename cols
@@ -83,7 +83,7 @@ def process_nonmpo(df):
         else:
             df_yr = df.groupby(['Metro', geography, 'Year'], as_index=False)['Price'].mean()
     else:
-        file_weights = PATH_WEIGHTS / 'Total_Households Places ACS5.xlsx'
+        file_weights = Path(PATH_WEIGHTS) / 'Total_Households Places ACS5.xlsx'
         df_weights = pd.read_excel(file_weights)
         df_weights = df_weights[df_weights['Race/Ethnicity']=='All']
         df_weights['County Name'] = df_weights['County Name'] + ' County'
@@ -178,7 +178,7 @@ def process_mpo(df):
     df['date_'] = pd.to_datetime(df['date_'])
     df['Year'] = df['date_'].dt.year
 
-    file_weights = PATH_WEIGHTS / 'Total_Households MSA ACS1.xlsx'
+    file_weights = Path(PATH_WEIGHTS) / 'Total_Households MSA ACS1.xlsx'
     df_weights = pd.read_excel(file_weights)
     df_weights = df_weights[df_weights['Race/Ethnicity']=='All'][['MSA', 'Year', 'Households']]
 
@@ -253,21 +253,27 @@ def process_mpo(df):
 
 
 
-EXPORT=False
+EXPORT=True
 YEAR_MOST_RECENT=2026
 
 
-PATH_ORIG = Path(r'I:\Projects\Josh\Regional Monitoring\Task 9. Collect new data') / 'Zillow'
-PATH_OUT = Path.home() / 'Sacramento Area Council of Governments'/'Regional Monitoring and Reporting - Documents'/'Data'/'Vibrant and Inclusive Places'/'Development'/'Housing Cost'
-PATH_WEIGHTS = Path(r'I:\Projects\Josh\Regional Monitoring\weights')
+PATH_DATA = r'P:\Data\Zillow'
+PATH_WEIGHTS = r'I:\Projects\Josh\Regional Monitoring\weights'
 
+
+PATH_OUT = Path.home() / r'Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Data\Vibrant and Inclusive Places\Development\Housing Cost'
+PATH_SERVER = r"\\webmapping-svr\c$\inetpub\wwwroot\monitoring\Data"
 
 
 if __name__ == '__main__':
+    print()
 
     indicators = ['Cost_1', 'Cost_2']
 
-    print()
+    dt_sp = {
+        'Cost_1': 'Cost_1 Sales Price'
+        , 'Cost_2': 'Cost_2 Rent Prices'
+    }
 
     dt_geo = {
             'Cost_1':
@@ -298,7 +304,7 @@ if __name__ == '__main__':
             print()
             print(geography)
 
-            file_in = PATH_ORIG / files['file_in']
+            file_in = Path(PATH_DATA) / files['file_in']
             df = pd.read_csv(file_in)
 
             if geography == 'MSA':
@@ -323,17 +329,13 @@ if __name__ == '__main__':
                 print("About page documentation table:")
                 display(df_about)
 
-                if indicator == 'Cost_1':
-                    PATH_SP = PATH_OUT / 'Cost_1 Sales Price'
-                if indicator == 'Cost_2':
-                    PATH_SP = PATH_OUT / 'Cost_2 Rent Prices'
-                path_server = Path(r"\\webmapping-svr\c$\inetpub\wwwroot\monitoring\Data")
+                path_sp = Path(PATH_OUT) / dt_sp[indicator]
 
-                paths = [PATH_SP, path_server]
+                paths = [path_sp, PATH_SERVER]
                 workbook_name = files['file_out']
 
                 for path_ in paths:
-                    file_out = path_ / workbook_name
+                    file_out = Path(path_) / workbook_name
                     with pd.ExcelWriter(file_out, engine='xlsxwriter') as writer:
                         df_about.to_excel(writer, index=False, sheet_name='About'  , header=False)
                         df      .to_excel(writer, index=False, sheet_name='Monthly'              )

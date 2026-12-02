@@ -24,7 +24,7 @@ POPEMP_1:
   Source: Department of Finance, series E-5
   Abbrv: DOF
   Website: https://dof.ca.gov/forecasting/demographics/
-  Year(s): 2000-2024
+  Year(s): 2000-2025
   Value: Population
   Geography: Regional Comparison
   Columns: Year<>[jurisdiction]<>[county]<>SACOG Region<>[jurisdiction] (% Difference from 2000)<>[county] (% Difference from 2000)<>SACOG Region (% Difference from 2000)
@@ -598,12 +598,12 @@ POPEMP_20:
     index: Race/Ethnicicty
     pivot: Housing Tenure
   plot:
-    bar: group
+    bar: stacked
     line: False
-    format: count
-    text: False
+    format: percent
+    text: True
     x: Race/Ethnicity
-    y: Households
+    y: Percent of Households
     color: Housing Tenure
   word:
     transpose: False
@@ -748,12 +748,12 @@ POPEMP_25:
     index: Typology
     pivot: Housing Tenure
   plot:
-    bar: group
+    bar: stacked
     line: False
-    format: count
-    text: False
+    format: percent
+    text: True
     x: Typology
-    y: Households
+    y: Percent of Households
     color: Housing Tenure
   word:
     transpose: False
@@ -764,9 +764,9 @@ POPEMP_25:
     Total household count may differ slightly from counts in other tables sourced from jurisdiction level sources.\n
     The data are reported in 5 year rolling averages. For example, the 2024 output is not the individual year of 2024, but the 5 year average of 2020-2024.'
 
-POPEMP_27:
+POPEMP_26:
   Theme: Population, Employment, and Household Characteristics
-  Title: Median Age, 2000
+  Title: Median Age
   Source: U.S. Census Bureau, Decennial Census 2000, Table P13, American Community Survey 5-Year Data 2024, Table S0101
   Abbrv: DEC, SUBJECT
   Website: https://www.census.gov/programs-surveys/decennial-census.html, https://www.census.gov/programs-surveys/acs/data.html
@@ -789,13 +789,13 @@ POPEMP_27:
   Notes: 'This indicator shows the estimate for median age by geography.\n
     The data for the year 2024 are reported not for the individual year of 2024, but the 5 year average of 2020-2024.'
 
-POPEMP_28:
+POPEMP_27:
   Theme: Population, Employment, and Household Characteristics
   Title: Top 10 Employers
   Source: Employment Development Department (EDD)
   Abbrv: EDD
   Website: https://edd.ca.gov/en/about_edd/edd_open_data_portal/
-  Year(s): 2025, Quarter 2
+  Year(s): 2025, Quarter 3
   Geography: Jurisdiction
   Columns: Legal Name<>Trade Name
   word:
@@ -917,10 +917,10 @@ HSG_4:
   plot:
     bar: simple
     line: False
-    format: count
-    text: False
+    format: percent
+    text: True
     x: Year Built
-    y: Households
+    y: Percent of Households
     color: False
   word:
     transpose: False
@@ -945,12 +945,12 @@ HSG_5:
     index: Number of Bedrooms
     pivot: Housing Tenure
   plot:
-    bar: group
+    bar: stacked
     line: False
-    format: count
-    text: False
+    format: percent
+    text: True
     x: Number of Bedrooms
-    y: Households
+    y: Percent of Households
     color: Housing Tenure
   word:
     transpose: False
@@ -1009,7 +1009,7 @@ HSG_7:
     bar: group
     line: False
     format: percent
-    text: False
+    text: True
     x: Geography
     y: Share of Owner-Occupied Units
     color: Home Value
@@ -1071,7 +1071,7 @@ HSG_9:
     bar: group
     line: False
     format: percent
-    text: False
+    text: True
     x: Geography
     y: Share of Renter-Occupied Units
     color: Rent Price
@@ -1124,7 +1124,7 @@ HSG_11:
   Source: California Department of Housing and Community Development (HCD), 5th Cycle Annual Progress Report Permit Summary (2020) - This indicator will be updated with the latest RHNA Cycle data at a future date
   Abbrv: HCD
   Website: https://www.hcd.ca.gov/planning-and-community-development/housing-elements
-  Year(s): 2015-2019
+  Year(s): 2018-2023
   Geography: Jurisdiction
   Columns: Income Group<>Number of Permits
   prod:
@@ -1135,10 +1135,10 @@ HSG_11:
   plot:
     bar: simple
     line: False
-    format: count
-    text: False
+    format: percent
+    text: True
     x: Income Group
-    y: Number of Permits
+    y: Percent of Permits
     color: False
   word:
     transpose: False
@@ -1240,7 +1240,7 @@ RISK_1:
     y: Percent of Assisted Units
     color: Risk Level
   word:
-    transpose: True
+    transpose: False
     percent: True
     subgroup: Risk Level
   Notes: 'This indicator shows the total population estimate, as well as the percentage.\n
@@ -1283,10 +1283,10 @@ OVER_1:
   plot:
     bar: group
     line: False
-    format: count
-    text: False
+    format: percent
+    text: True
     x: Housing Tenure
-    y: Households
+    y: Percent of Households
     color: Overcrowding Severity
   word:
     transpose: True
@@ -1347,7 +1347,7 @@ OVER_3:
     bar: simple
     line: False
     format: percent
-    text: False
+    text: True
     x: Race/Ethnicity
     y: Percent of Households
     color: False
@@ -1377,7 +1377,7 @@ OVER_4:
     bar: group
     line: False
     format: percent
-    text: False
+    text: True
     x: Income Level (% of AMI)
     y: Percent of Households
     color: Overcrowding Severity
@@ -1565,7 +1565,7 @@ FARM_1:
   Geography: Jurisdiction
   Columns: School Year<>[jurisdiction]<>[county]<>SACOG Region
   word:
-    transpose: True
+    transpose: False
     percent: False
     subgroup: Season
   Notes: 'This indicator shows the total population of students from migrant workers.\n
@@ -1594,7 +1594,7 @@ FARM_2:
     y: Number of Farm Workers
     color: Year
   word:
-    transpose: True
+    transpose: False
     percent: False
     subgroup: Year
   Notes: 'Farm workers are considered seasonal if they work on a farm less than 150 days in a year,\n
@@ -1745,12 +1745,12 @@ LGFEM_1:
     index: Household Size
     pivot: Housing Tenure
   plot:
-    bar: group
+    bar: stacked
     line: False
-    format: count
-    text: False
+    format: percent
+    text: True
     x: Household Size
-    y: Households
+    y: Percent of Households
     color: Housing Tenure
   word:
     transpose: False
@@ -1835,9 +1835,9 @@ LGFEM_4:
     index: Household Type
     pivot: Housing Tenure
   plot:
-    bar: group
+    bar: stacked
     line: False
-    format: count
+    format: percent
     text: False
     x: Household Type
     y: Percent of Households
@@ -1865,10 +1865,10 @@ LGFEM_5:
     index: Family Status
     pivot: Poverty Status
   plot:
-    bar: group
+    bar: stacked
     line: False
-    format: count
-    text: False
+    format: percent
+    text: True
     x: Family Status
     y: Percent of Households
     color: Poverty Status
@@ -2034,7 +2034,7 @@ DISAB_1:
     bar: simple
     line: False
     format: percent
-    text: False
+    text: True
     x: Disability Type
     y: Percent of Population
     color: False
@@ -2133,9 +2133,10 @@ DISAB_4:
     transpose: False
     percent: False
     subgroup: Age Group
-  Notes: 'The California Department of Developmental Services is responsible for overseeing the coordination and delivery of services to more than 330,000 Californias with\n
+  Notes: 'The California Department of Developmental Services (DDS) is responsible for overseeing the coordination and delivery of services to more than 330,000 Californians with\n
     developmental disabilities including cerebral palsy, intellectual disability, Down syndrome, autism, epilepsy, and related conditions.\n
-    The California Department of Developmental Services provides ZIP code level counts.  To get to jurisdiction-level estimates, ZIP code counts were crosswalked to\n
+    Population counts do not represent the entire jurisdiction population. The DDS population counts are reported by each DDS Regional Center https://www.dds.ca.gov/rc/listings/.\n
+    The DDS provides ZIP code level counts.  To get to jurisdiction-level estimates, ZIP code counts were crosswalked to\n
     jurisdictions using census block group population counts from the 2023 ACS 1 year estimates to determine the share of a ZIP code to assign to a given jurisdiction.'
 
 DISAB_5:
@@ -2165,8 +2166,9 @@ DISAB_5:
     transpose: False
     percent: False
     subgroup: Residence Type
-  Notes: 'The California Department of Developmental Services is responsible for overseeing the coordination and delivery of services to more than 330,000 Californias with\n
+  Notes: 'The California Department of Developmental Services is responsible for overseeing the coordination and delivery of services to more than 330,000 Californians with\n
     developmental disabilities including cerebral palsy, intellectual disability, Down syndrome, autism, epilepsy, and related conditions.\n
+    Population counts do not represent the entire jurisdiction population. The DDS population counts are reported by each DDS Regional Center https://www.dds.ca.gov/rc/listings/.\n
     The California Department of Developmental Services provides ZIP code level counts.  To get to jurisdiction-level estimates, ZIP code counts were crosswalked to\n
     jurisdictions using census block group population counts from the 2023 ACS 1 year estimates to determine the share of a ZIP code to assign to a given jurisdiction.'
 
@@ -2183,7 +2185,7 @@ HOMELS_1:
   Source: U.S. Department of Housing and Urban Development (HUD), Continuum of Care (CoC) Homeless Populations and Subpopulations Reports
   Abbrv: HUD
   Website: https://www.hudexchange.info/programs/coc/coc-homeless-populations-and-subpopulations-reports/
-  Year(s): 2024-
+  Year(s): 2025, January 29
   Value: Population
   Geography: County
   Columns: Household Type<>Sheltered - Emergency Shelter<>Sheltered - Transitional Housing<>Unsheltered
@@ -2215,7 +2217,7 @@ HOMELS_2:
   Source: U.S. Department of Housing and Urban Development (HUD), Continuum of Care (CoC) Homeless Populations and Subpopulations Reports
   Abbrv: HUD
   Website: https://www.hudexchange.info/programs/coc/coc-homeless-populations-and-subpopulations-reports/
-  Year(s): 2024-
+  Year(s): 2025, January 29
   Value: Population
   Geography: County
   Columns: Race/Ethnicity<>Homeless Population<>Overall Population
@@ -2250,7 +2252,7 @@ HOMELS_3:
   Source: U.S. Department of Housing and Urban Development (HUD), Continuum of Care (CoC) Homeless Populations and Subpopulations Reports
   Abbrv: HUD
   Website: https://www.hudexchange.info/programs/coc/coc-homeless-populations-and-subpopulations-reports/
-  Year(s): 2024-
+  Year(s): 2025, January 29
   Value: Population
   Geography: County
   Columns: Characteristic<>Sheltered - Emergency Shelter<>Sheltered - Transitional Housing<>Unsheltered
@@ -2302,7 +2304,7 @@ HOMELS_4:
     y: Population
     color: School Year
   word:
-    transpose: True
+    transpose: False
     percent: False
     subgroup: School Year
   Notes: 'The data used for this table was obtained at the school site level, matched to a file containing school locations, geocoded and assigned to jurisdiction, and finally summarized by geography.'
@@ -2588,7 +2590,7 @@ AFFH_3:
   Notes: 'This indicator shows the total population estimate, as well as the percentage.\n
     The data are reported in 5 year rolling averages. For example, the 2024 output is not the individual year of 2024, but the 5 year average of 2020-2024.'
 
-AFFH_5:
+AFFH_4:
   Theme: Affirmatively Furthering Fair Housing
   Title: Languages Spoken at Home (Excluding English, Age 5 Years and Over)
   Source: U.S. Census Bureau, American Community Survey 5-Year Data, Table B16002

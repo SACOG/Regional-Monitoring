@@ -408,7 +408,7 @@ def api_request_params(yaml_bls, rerun):
 
 def set_download_name(indicator, geography):
 
-    end = 'raw'
+    end = 'ChamberStudyMission'
     export_name = f"{indicator}_{geography}_BLS_{end}.csv"
     
     print('\n'*2)

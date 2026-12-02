@@ -49,8 +49,9 @@ if __name__ == '__main__':
             df_prod0 = df_places_sub[df_places_sub['Geography'] == jurisdiction]
             df_prod = df_prod0[['Year Built', 'Households']].drop_duplicates()
             df_pct  = df_prod0[['Year Built', 'Percent'   ]].drop_duplicates()
-            df_plot = df_prod.copy()
+            df_plot = df_pct.copy()
             df_plot['Year Built'] = df_plot['Year Built'].str.replace('Built ', '')
+            df_plot['Percent of Households'] = round(df_plot['Percent']*100, 1)
 
             fig = rhna.make_fig(INDICATOR, params, df_plot, county, jurisdiction)
             rhna.plot_rhna(fig, county, jurisdiction, INDICATOR, params)

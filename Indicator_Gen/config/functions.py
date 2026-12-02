@@ -48,9 +48,8 @@ def write_about(params):
 
     df_source = pd.DataFrame([yaml_about[params['sample']]['Source']]).T.reset_index().rename(columns = {'index': 'Indicator', 0: params['indicator']})
     df_ind    = pd.DataFrame([yaml_about[params['sample']]['Indicators'][params['indicator']]]).T.reset_index().rename(columns = {'index': 'Indicator', 0: params['indicator']})
-    # breakpoint()
-    if params['sample'] in ['ACS', 'PUMS', 'BLS', 'LEHD']:
-        # if params['estimate'] in ['ACS5', 'ACS1']:
+
+    if params['sample'] in ['ACS', 'PUMS', 'SUBJECT', 'BLS', 'LEHD']:
         if params['sample'] not in ['PUMS', 'LEHD']:
             df_source.loc[df_source['Indicator']=='Source', params['indicator']] = df_source[df_source['Indicator']=='Source'][params['indicator']].values[0] + ': ' + df_ind[df_ind['Indicator']=='Table(s)'][params['indicator']].values[0]
             df_ind = df_ind[df_ind['Indicator']!='Table(s)']

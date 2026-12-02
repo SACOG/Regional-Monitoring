@@ -182,11 +182,16 @@ colors_ca_housing = {
 }
 
 colors_com = {
-    'Rural Residential':"#7EB460"
-       , 'Established Communities':"#E57149"
-       , 'Centers and Corridors':'#27AAE1'
-       , 'Developing Communities':"#6764A6"
-       , 'Agriculture Land':"#A24F82"
+    # 'Rural Residential':"#7EB460"
+    #    , 'Established Communities':"#E57149"
+    #    , 'Centers and Corridors':'#27AAE1'
+    #    , 'Developing Communities':"#6764A6"
+    #    , 'Agriculture Land':"#A24F82"
+    'Rural Residential':"#FFFF00"
+       , 'Established Communities':"#9C9C9C"
+       , 'Centers and Corridors':'#FF0000'
+       , 'Developing Communities':"#C500FF"
+       , 'Agriculture Land':"#38A800"
 }
 
 colors_ag = {
@@ -486,7 +491,8 @@ pop_eth_labels  = {
 }
 
 peer_msa_labels = {
-    'Sacramento'                                                               : 'Sacramento, CA' 
+    'SACOG'                                                                    : 'Sacramento, CA'
+    , 'Sacramento'                                                             : 'Sacramento, CA' 
     , 'Sacramento-Roseville-Folsom'                                            : 'Sacramento, CA'
     , 'Sacramento-Roseville-Folsom, CA'                                        : 'Sacramento, CA'
     , 'Sacramento--Roseville--Arden-Arcade, CA'                                : 'Sacramento, CA'
@@ -559,6 +565,8 @@ peer_msa_labels = {
     , 'Phoenix-Mesa-Chandler, AZ'                                              : 'Phoenix, AZ'
     , 'Phoenix-Mesa-Scottsdale, AZ'                                            : 'Phoenix, AZ'
     , 'Phoenix-Mesa-Chandler, AZ Metro Area'                                   : 'Phoenix, AZ'
+    , 'Phoenix-Mesa-Glendale, AZ Metro Area'                                   : 'Phoenix, AZ'
+    , 'Phoenix-Mesa-Scottsdale, AZ Metro Area'                                 : 'Phoenix, AZ'
     , 'Phoenix-Mesa-Scottsdale, AZ Metropolitan Statistical Area'              : 'Phoenix, AZ'
     , 'Pittsburgh'                                                             : 'Pittsburgh, PA'
     , 'Pittsburgh, PA'                                                         : 'Pittsburgh, PA'
@@ -639,6 +647,11 @@ peer_msa_labels = {
     , 'Seattle-Tacoma-Bellevue, WA (Metropolitan Statistical Area)'            : 'Seattle, WA'
     , 'Vallejo, CA Metro Area'                                                 : 'Vallejo, CA'
     , 'Vallejo-Fairfield, CA Metro Area'                                       : 'Vallejo, CA'
+    , 'Nashville-Davidson--Murfreesboro--Franklin, TN Metro Area'              : 'Nashville, TN'
+    , 'Louisville/Jefferson County, KY-IN Metro Area'                          : 'Louisville, KY'
+    , 'Louisville\\/Jefferson County, KY-IN Metro Area'                        : 'Louisville, KY'
+    , 'Omaha, NE-IA Metro Area'                                                : 'Omaha, NE'
+    , 'Omaha-Council Bluffs, NE-IA Metro Area'                                 : 'Omaha, NE'
 }
 
 var_race = {

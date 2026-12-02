@@ -38,8 +38,8 @@ PATH_ORIG = Path(r'I:\Projects\Josh\Regional Monitoring\Task 9. Collect new data
 # Main ----------------------------------------------------------------------------------------------------------------------------------
 
 
-RERUN=False
-EXPORT=False
+RERUN=True
+EXPORT=True
 SERVER=False
 
 

@@ -124,7 +124,7 @@ def pbf2shp(in_pbf, shp_output_dir, osmium_filter_str, pbf_out_dir=None, delete_
 
 if __name__ == '__main__':
 
-    pbf = r"I:\Projects\Josh\Conveyal\conveyal_inputs\network_prep\2__filtered\Six-County_Sacramento_Region_202609_filtered.osm.pbf"
+    pbf = r"I:\Projects\Josh\Conveyal\conveyal_inputs\network_prep\2__filtered\Six-County_Sacramento_Region_202609_filtered_walkable.osm.pbf"
     shp_dir = r'I:\Projects\Josh\Conveyal\conveyal_inputs\network_prep\2__filtered\pbf2shp'
 
 

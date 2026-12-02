@@ -62,7 +62,6 @@ def read_measures(survey):
 
 
 def construct_series_id(survey, geography, seasonal, df=None, list_sectors=None, data_type=None, size_code=None, owner_code=None, measure_code=None):
-
     
     """
     User defined function to organize Series ID's into structure that the BLS API can understand https://www.bls.gov/developers/api_signature_v2.htm
@@ -292,7 +291,7 @@ def create_series_dictionary(dt_params, yaml_bls):
     for i in dt_series.keys():
         list_series_all.extend(dt_series[i])
 
-    list_series_all = [list_series_all[x:x+50] for x in range(0, len(list_series_all), 50)]
+    list_series_all = [list_series_all[x:x+1] for x in range(0, len(list_series_all), 1)]
     display(list_series_all)
 
 
@@ -344,13 +343,28 @@ def get_data_any(api_key, dt_params, yaml_bls):
 
             # Set up BLS API request
             url = 'https://api.bls.gov/publicAPI/v2/timeseries/data/'
-            url_key = '?registrationkey={}'.format(api_key)
             headers = {'Content-type': 'application/json'}
 
-            data = json.dumps({"seriesid": list_series,"startyear": int(year_range_start),"endyear": int(year_range_end),"registrationkey": api_key})
+            payload = {
+                        "seriesid": list_series[:1],
+                        "startyear": str(year_range_start),
+                        "endyear": str(year_range_end),
+                        "registrationkey": api_key
+                    }
 
             # API request
-            response = requests.post('{}{}'.format(url, url_key), headers=headers, data=data).json()
+            time.sleep(5)
+
+            for attempt in range(10):
+                response = requests.post(url, json=payload)
+
+                if response.status_code==200:
+                    break
+                
+                print(f"Attempt {attempt + 1}: {response.status_code}")
+                time.sleep(2**attempt)
+
+            response = response.json()
 
             # Translate information from dictionary results into pandas dataframe
             for i in tqdm(list_series):
@@ -363,8 +377,11 @@ def get_data_any(api_key, dt_params, yaml_bls):
                 except Exception as e: print(i); print(e)
 
             # Combine all column df's together for each set of 50 Series ID's
-            df_series = ft.reduce(lambda left, right: pd.merge(left, right, on = ['year', 'periodName'], how = 'left'), list_df)
-            list_df_series.append(df_series)
+            try:
+                df_series = ft.reduce(lambda left, right: pd.merge(left, right, on = ['year', 'periodName'], how = 'left'), list_df)
+                list_df_series.append(df_series)
+            except Exception as e:
+                print(f'{e}: No series ID available... Moving on!')
 
         # Combine all sets of 50 series ID df's
         df_years = ft.reduce(lambda left, right: pd.merge(left, right, on = ['year', 'periodName'], how = 'left'), list_df_series)

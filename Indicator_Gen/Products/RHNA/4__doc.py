@@ -12,12 +12,16 @@ Bad news - cannot insert tables into template word doc, would need to have table
 
 # Workspace ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+
+import pandas as pd
 from pathlib import Path
 from tqdm import tqdm
 import time
 import traceback
 import win32com.client
 import warnings
+from docx import Document
+from docx.shared import Inches
 
 import sys
 sys.path.append(str(Path(__file__).parent/'config'))
@@ -26,8 +30,8 @@ import rhna
 warnings.filterwarnings("ignore")
 
 
-PATH_PROD = Path.home() / 'Documents' / 'Projects' / 'Local' / 'RHNA' / 'Final Products'
-FILE_WORD_TEMP = PATH_PROD.parent / 'TEMPLATE_RHNA_Jurisdiction.docx'
+PATH_PROD = r'C:\Users\jfontes\Documents\Projects\Local\RHNA\Final Products'
+FILE_WORD_TEMP = Path(PATH_PROD).parent / 'TEMPLATE_RHNA_Jurisdiction.docx'
 
 FILE_YAML = rhna.load_yaml()
 
@@ -45,6 +49,7 @@ indicators = [
     , 'POPEMP_4'
     , 'POPEMP_5'
     , 'POPEMP_6'
+    , 'POPEMP_10'
     , 'POPEMP_11'
     , 'POPEMP_12'
     , 'POPEMP_13'
@@ -57,7 +62,7 @@ indicators = [
     , 'POPEMP_22'
     , 'POPEMP_23'
     , 'POPEMP_25'
-    , 'POPEMP_27'
+    , 'POPEMP_26'
     , 'HSG_1'
     , 'HSG_2'
     , 'HSG_3'
@@ -87,6 +92,7 @@ indicators = [
     , 'SEN_1'
     , 'SEN_2'
     , 'SEN_3'
+    , 'DISAB_1'
     , 'DISAB_2'
     , 'DISAB_4'
     , 'DISAB_5'
@@ -97,13 +103,14 @@ indicators = [
     , 'ELI_1'
     , 'ELI_3'
     , 'ELI_4'
+    , 'ELI_5'
     , 'AFFH_2'
     , 'AFFH_3'
     ]
 
 
-TEST_RUN=False
-# indicators = ['POPEMP_14']
+TROUBLESHOOT_INDICATOR_FUNCTION=True # make sure breakpoint is in the function
+indicators = ['OVER_8']
 
 
 if __name__ == '__main__':
@@ -114,22 +121,20 @@ if __name__ == '__main__':
 
     dt_errors = {}
 
-    for folder in PATH_PROD.iterdir():
-        # if folder.stem != 'Sacramento':
-        #     continue
-        print('\n'*2)
+    for folder in Path(PATH_PROD).iterdir():
         county = folder.stem
-        print(county)
+        if county not in ['Placer']:
+            continue
+        print(f'\n\n{county}\n')
         dt_errors[county] = {}
 
-        path_county = PATH_PROD / county
+
+        path_county = Path(PATH_PROD) / county
         for folder in path_county.iterdir():
-            if folder.stem not in ['Yuba City']:
-                continue
             jurisdiction = folder.stem
-            print('\n'*2)
-            print(jurisdiction)
-            print()
+            if jurisdiction not in ['Unincorporated']:
+                continue
+            print(f'\n{jurisdiction}\n')
             dt_errors[county][jurisdiction] = {}
 
             path_juris = path_county / jurisdiction
@@ -139,11 +144,11 @@ if __name__ == '__main__':
 
             try:
 
-                if not TEST_RUN:
+                if not TROUBLESHOOT_INDICATOR_FUNCTION:
                     word_app.Documents.Open(str(FILE_WORD_TEMP))
                     dt_find_replace = word.set_main_find_replace(county, jurisdiction)
                     word.find_replace_all(word_app, dt_find_replace)
-
+                                
                 for indicator in tqdm(indicators):
 
                     try:
@@ -171,26 +176,12 @@ if __name__ == '__main__':
 # https://stackoverflow.com/questions/31553179/writing-a-pandas-dataframe-to-a-word-document-table-via-pywin32
 # https://baysconsulting.co.uk/generating-word-documents-using-a-template-in-python/
 
-    print('\n'*3)
-    print('Switching over to replacing all images in document...')
-    print()
+    print('\n\n\nSwitching over to replacing all images in document...\n')
     time.sleep(10)
 
-    from docx import Document
-    from docx.shared import Inches
-    from docx.enum.text import WD_ALIGN_PARAGRAPH
-
-    def replace_image_placeholder(doc, placeholder, path_png, width=Inches(6)):
-        for para in doc.paragraphs:
-            if placeholder in para.text:
-                para.clear()
-                para.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                run = para.add_run()
-                run.add_picture(path_png, width=width)
-                break
-
     indicators = ['POPEMP_1'
-                    , 'POPEMP_4'
+                    # , 'POPEMP_4'
+                    , 'POPEMP_26'
                     , 'SEN_2'
                     , 'POPEMP_2'
                     , 'POPEMP_11'
@@ -200,6 +191,7 @@ if __name__ == '__main__':
                     , 'POPEMP_6'
                     , 'POPEMP_15'
                     , 'ELI_1'
+                    , 'ELI_5'
                     , 'POPEMP_21'
                     , 'ELI_3'
                     , 'ELI_4'
@@ -237,23 +229,19 @@ if __name__ == '__main__':
                     , 'AFFH_3'
                     ]
 
-    for folder in PATH_PROD.iterdir():
-        # if folder.stem != 'Sacramento':
-        #     continue
-        print('\n'*2)
+    for folder in Path(PATH_PROD).iterdir():
         county = folder.stem
-        print(county)
-        print('\n'*2)
+        print(f'\n\n{county}\n')
         dt_errors[county] = {}
+        if county not in ['Placer']:
+            continue
 
-        path_county = PATH_PROD / county
+        path_county = Path(PATH_PROD) / county
         for folder in path_county.iterdir():
-            if folder.stem not in ['Yuba City']:
-                continue
             jurisdiction = folder.stem
-            print('\n'*3)
-            print(jurisdiction)
-            print()
+            print(f'\n\n\n{jurisdiction}\n')
+            if jurisdiction not in ['Unincorporated']:
+                continue
             dt_errors[county][jurisdiction] = {}
 
             path_juris = path_county / jurisdiction
@@ -266,12 +254,81 @@ if __name__ == '__main__':
             for indicator in tqdm(indicators):
                 file_png = path_plots/f'{indicator}.png'
                 try:
-                    replace_image_placeholder(
-                        doc,
-                        f"[[FIG_{indicator}]]",
-                        str(file_png),
-                        width=Inches(6)
-                    )
+                    word.replace_image_placeholder(
+                                                    doc,
+                                                    f"[[FIG_{indicator}]]",
+                                                    str(file_png),
+                                                    width=Inches(6)
+                                                )
+                except Exception as e:
+                    print(e)
+                    traceback.print_exc()
+                    print()
+                    dt_errors[county][jurisdiction][indicator] = e
+            doc.save(file_doc)
+
+
+
+
+    print('\n\n\nSwitching over to replacing all tables in document...\n')
+    time.sleep(10)
+
+    indicators = ['POPEMP_1'
+                    , 'RISK_1'
+                    , 'HSG_6'
+                    , 'DISAB_4'
+                    , 'DISAB_5'
+                    , 'HOMELS_4'
+                    , 'FARM_1'
+                    ]
+
+    for folder in Path(PATH_PROD).iterdir():
+        county = folder.stem
+        print(f'\n\n{county}\n')
+        if county not in ['Placer']:
+            continue
+        dt_errors[county] = {}
+
+        path_county = Path(PATH_PROD) / county
+        for folder in path_county.iterdir():
+            jurisdiction = folder.stem
+            print(f'\n\n\n{jurisdiction}\n')
+            if jurisdiction not in ['Unincorporated']:
+                continue
+            dt_errors[county][jurisdiction] = {}
+
+            path_juris = path_county / jurisdiction
+
+            file_doc   = path_juris / f'RHNA_{jurisdiction}.docx'
+            path_tables = path_juris / 'tables'
+
+            doc = Document(file_doc)
+
+            for indicator in tqdm(indicators):
+                
+                try:
+
+                    df_prod = pd.read_csv(path_tables / f"{indicator}_prod.csv")
+                    
+                    pct_path = path_tables / f"{indicator}_pct.csv"
+                    df_pct = pd.read_csv(pct_path) if pct_path.exists() else None
+                    
+                    if pct_path.exists():
+                        df_table = word.combine_total_pct_tables(
+                                                                    indicator,
+                                                                    df_prod,
+                                                                    df_pct
+                                                                )
+                    else:
+                        df_table = df_prod.copy()
+                    
+                    word.replace_table_placeholder(
+                                                    doc,
+                                                    indicator,
+                                                    f"[[TABLE_{indicator}]]",
+                                                    df_table
+                                                )
+
                 except Exception as e:
                     print(e)
                     traceback.print_exc()

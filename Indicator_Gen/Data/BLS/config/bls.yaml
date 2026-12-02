@@ -45,23 +45,22 @@ Indicators:
 
   Peer Region Studies:
     Jobs_1:
-      # sp_location: 'Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Products\SACOG Peer Regions tours\2026\2026 peer region tour data outputs\2026 update\MnR_outputs'
-      sp_location: 'Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Products\Chamber Study Missions\2026\MnR_outputs'
+      sp_location: 'Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Products\Chamber Study Missions\2027\mnr_outputs'
       survey: ['SM', 'CE']
       percentages: 'Yes'
       weighted_by: 'No'
     Jobs_2:
-      sp_location: 'Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Products\Chamber Study Missions\2026\MnR_outputs'
+      sp_location: 'Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Products\Chamber Study Missions\2027\mnr_outputs'
       survey: ['SM', 'CE']
       percentages: 'Yes'
       weighted_by: 'No'
     Jobs_3:
-      sp_location: 'Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Products\Chamber Study Missions\2026\MnR_outputs'
+      sp_location: 'Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Products\Chamber Study Missions\2027\mnr_outputs'
       survey: ['SM', 'CE']
       percentages: 'Yes'
       weighted_by: 'No'
     Labor_2:
-      sp_location: 'Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Products\Chamber Study Missions\2026\MnR_outputs'
+      sp_location: 'Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Products\Chamber Study Missions\2027\mnr_outputs'
       survey: 'LA'
       percentages: 'No'
       weighted_by: 'Employees'

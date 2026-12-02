@@ -33,8 +33,6 @@ PATH_I = Path(r'I:\Projects\Josh\Regional Monitoring\LoggingUsage\download_log_f
 
 PATH_MAIN = Path(r'I:\Projects\Josh\Regional Monitoring')
 PATH_OUT = PATH_MAIN / 'LoggingUsage'
-
-
 print('\n'*2)
 
 

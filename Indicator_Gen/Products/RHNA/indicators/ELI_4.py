@@ -80,7 +80,6 @@ FILE_INCOME = Path(r'\\webmapping-svr\c$\inetpub\wwwroot\monitoring\Data') / 'In
 FILE_HCD_AMI = Path(__file__).parent.parent.parent.parent/'config'/'CA_state_income_brackets_by_household_size.xlsx'
 
 
-
 def clean_hcd_ami(df):
 
         df['County'] = df['County'].ffill()
@@ -94,7 +93,6 @@ def clean_hcd_ami(df):
         df = df.pivot_table(index = ['County', 'NP'], columns='Income Bracket', values='Income Threshold').reset_index().rename(columns={'County':'County Name'})
 
         return df
-
 
 
 def org_ami(df):
@@ -285,13 +283,11 @@ if __name__ == '__main__':
             df_prod = df_prod[['Income Bracket', 'Income Range', jurisdiction, county, 'SACOG Region']]
             df_pct  = df_pct [['Income Bracket', 'Income Range', jurisdiction, county, 'SACOG Region']]    
             
-            sort_hcd = ['Acutely low income', 'Extremely low income', 'Very low income', 'Lower income', 'Moderate income', 'High income']
+            sort_hcd = ['Acutely Low', 'Extremely Low', 'Very Low', 'Lower', 'Moderate', 'High']
             df_prod['sort'] = pd.Categorical(df_prod['Income Bracket'], sort_hcd)
             df_pct ['sort'] = pd.Categorical(df_pct ['Income Bracket'], sort_hcd)
             df_prod = df_prod.sort_values(['sort'], ascending=True).drop(['sort'], axis=1)
             df_pct  = df_pct .sort_values(['sort'], ascending=True).drop(['sort'], axis=1)
-            if jurisdiction=='Folsom':
-                breakpoint()
             df_plot = df.copy()
             df_plot['Percent of Households'] = round(df_plot['Percent']*100, 1)
 

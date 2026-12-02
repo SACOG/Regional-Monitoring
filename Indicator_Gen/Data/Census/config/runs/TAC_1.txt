@@ -1,0 +1,9 @@
+Project: Small Data Requests
+Indicator Name: TAC_1
+Export Location: Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Products\Small Data Requests\2026\TACnov10
+Sample: PUMS
+Estimate: ACS5
+Geography: PUMA
+Years Imported: 2024
+Import Tab: Counties
+Margin of Error: Yes

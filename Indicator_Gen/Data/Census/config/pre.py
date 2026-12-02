@@ -40,10 +40,7 @@ def load_yaml():
 
 def api_request_params(yaml_census, rerun):
     
-    print(); print()
-    print('Census Bureau import parameters:')
-    print()
-
+    print('\n\nCensus Bureau import parameters:\n')
 
     if rerun:
         PATH_RUNS = PATH_CONFIG / 'runs'

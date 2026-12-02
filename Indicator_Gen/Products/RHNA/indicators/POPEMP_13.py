@@ -25,12 +25,13 @@ INDICATOR = Path(__file__).stem
 params = yaml_file[INDICATOR]
 
 
+PATH_WAC = Path(r'D:\Regional Monitoring\Data\Census\LEHD\LODES\WAC')
 
-FILE_LODES = Path(r'I:\Projects\Josh\Regional Monitoring') / 'LEHD_LODESmappings.xlsx'
+FILE_LODES = Path(r'I:\Projects\Josh\Regional Monitoring\Task 9. Collect new data\Census\LEHD\LODES') / 'LEHD_LODESmappings.xlsx'
 FILE_CW = Path(r'I:\Projects\Josh\Geospatial Data') / 'crosswalks' / 'Census_2020_BG_Jurisdiction.csv'
-FILE_DOF = Path.home() / 'Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents' / 'Data' / 'Vibrant and Inclusive Places' / 'People and Community' / 'Pop and Demographics' / 'DOF_E5_and_E8_Jurisdictions.xlsx'
+FILE_DOF = Path.home(r'I:\Projects\Josh\Regional Monitoring\Task 9. Collect new data\DOF') / 'DOF_E5_and_E8_Jurisdictions.xlsx'
 
-BASE_YEAR = 2002
+BASE_YEAR = 2020
 END_YEAR = 2023
 
 
@@ -48,9 +49,7 @@ if __name__ == '__main__':
     job_sectors = ['CNS01', 'CNS02', 'CNS03', 'CNS04', 'CNS05', 'CNS06', 'CNS07', 'CNS08', 'CNS09', 'CNS10', 'CNS11', 'CNS12', 'CNS13', 'CNS14', 'CNS15', 'CNS16', 'CNS17', 'CNS18', 'CNS19', 'CNS20']
 
 
-    print(); print()
-    print('Importing Workplace Area Characteristic (WAC) data by year from zip files stored online found here:  https://lehd.ces.census.gov/data/lodes/LODES8/ca/wac/')
-    print()
+    print('\n\nImporting Workplace Area Characteristic (WAC) data by year from zip files stored online found here:  https://lehd.ces.census.gov/data/lodes/LODES8/ca/wac/\n')
 
     years = range(BASE_YEAR, END_YEAR+1, 1)
 
@@ -59,22 +58,27 @@ if __name__ == '__main__':
 
     for year in tqdm(years):
 
-        url = f'https://lehd.ces.census.gov/data/lodes/LODES8/ca/wac/ca_wac_S000_JT00_{year}.csv.gz'
-        data = rhna.import_gz_from_url(url)
-        df = pd.read_csv(io.StringIO(data.decode('utf-8')))
-        df['Year'] = year
+        file_wac = PATH_WAC/f'LEHD_LODES_WAC_CA_S000_JT00_{year}.csv'
+        if file_wac.is_file():
+            df = pd.read_csv(file_wac)
+        else:
+            url = f'https://lehd.ces.census.gov/data/lodes/LODES8/ca/wac/ca_wac_S000_JT00_{year}.csv.gz'
+            data = rhna.import_gz_from_url(url)
+            df = pd.read_csv(io.StringIO(data.decode('utf-8')))
+            df['Year'] = year
+            df.to_csv(file_wac, index=False)
         
         df['block_group'] = df['w_geocode'].astype('str')
         df['block_group'] = df['block_group'].str[0:11]
-        df = df[df['block_group'].isin(df_map['Geographic_Code_Identifier'].unique())]
-        df = df.merge(df_map, left_on='block_group', right_on='Geographic_Code_Identifier')
-        df = df.drop(['w_geocode', 'createdate', 'block_group', 'Geographic_Code_Identifier'], axis=1)
-        df = df.groupby(['Year', 'COUNTY', 'JURIS'], as_index=False).sum()
-        df = df.melt(id_vars=['Year', 'COUNTY', 'JURIS'], var_name='job_sector_code', value_name='num_jobs')
-        df = df.merge(df_lodes, on='job_sector_code', how='left')
-        df = df[df['job_sector_code'].isin(job_sectors)]
-        df = df.reset_index(drop=True)
-
+        df = (
+                df[df['block_group'].isin(df_map['Geographic_Code_Identifier'].unique())]
+                    .merge(df_map, left_on='block_group', right_on='Geographic_Code_Identifier')
+                    .drop(columns=['w_geocode', 'createdate', 'block_group', 'Geographic_Code_Identifier'])
+                    .groupby(['Year', 'COUNTY', 'JURIS'], as_index=False).sum()
+                    .melt(id_vars=['Year', 'COUNTY', 'JURIS'], var_name='job_sector_code', value_name='num_jobs')
+                    .merge(df_lodes, on='job_sector_code', how='left')
+            )
+        df = df[df['job_sector_code'].isin(job_sectors)].reset_index(drop=True)
         df = df.groupby(['Year', 'COUNTY', 'JURIS'], as_index=False)['num_jobs'].sum()
 
         df.loc[df['JURIS'].str.contains('County'), 'JURIS'] = 'Unincorporated'
@@ -92,6 +96,7 @@ if __name__ == '__main__':
     ## Plot that ratio on a line chart comparing jurisdiction to county to region
 
     df_dof = pd.read_excel(FILE_DOF)
+    breakpoint()
     df_dof = df_dof[df_dof['County'].isin(['El Dorado', 'Placer', 'Sacramento', 'Sutter', 'Yolo', 'Yuba'])]
     df_dof['Jurisdiction'] = df_dof['Jurisdiction'].str.replace(' Town', '')
     df_dof = df_dof[['County', 'Jurisdiction', 'Year', 'Occupied']]

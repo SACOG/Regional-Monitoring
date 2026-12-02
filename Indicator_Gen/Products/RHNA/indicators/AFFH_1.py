@@ -27,9 +27,7 @@ def hmda_import(years, counties, dtypes):
     '''
     Years can only be from 2018, to 2024. County codes can be found by using the online tool: https://ffiec.cfpb.gov/data-browser/data/2023?category=counties. 
     '''
-    print()
-    print('Importing data from HDMA...')
-    print()
+    print('\nImporting data from HDMA...\n')
 
     list_df = []
 
@@ -111,8 +109,8 @@ if __name__ == '__main__':
     # create crosswalk of tracts to jurisdictions
     # merge jurisdictions onto mortgage lending data using census tracts
 
-    gdf_ct = gpd.read_file(FILE_TRACTS)
-    gdf_cdp = gpd.read_file(FILE_JURISDICTIONS)
+    gdf_ct = gpd.read_file(FILE_TRACTS, engine='pyogrio')
+    gdf_cdp = gpd.read_file(FILE_JURISDICTIONS, engine='pyogrio')
     
     gdf_ct = gdf_ct.to_crs("EPSG:2226")
     gdf_cdp = gdf_cdp.to_crs("EPSG:2226")

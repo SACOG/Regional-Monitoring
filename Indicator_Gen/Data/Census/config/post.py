@@ -119,22 +119,25 @@ def acs_convert_to_nan(df):
 
     print('Converting all missing formatted values to np.nan...')
 
-    df = df.replace('-666666666'  , np.nan)
-    df = df.replace('-666666666.0', np.nan)
-    df = df.replace( -666666666.0 , np.nan)
-    df = df.replace('-222222222'  , np.nan)
-    df = df.replace('-222222222.0', np.nan)
-    df = df.replace( -222222222.0 , np.nan)
-    df = df.replace( '-333333333' , np.nan)
-    df = df.replace( -333333333.0 , np.nan)
-    df = df.replace('-555555555'  , np.nan)
-    df = df.replace( -555555555.0 , np.nan)
-    df = df.replace('-999999999.0', np.nan)
-    df = df.replace( -999999999.0 , np.nan)
-    df = df.replace('-888888888.0', np.nan)
-    df = df.replace( -888888888.0 , np.nan)
-    df = df.replace('null', np.nan)
-    df = df.dropna(axis=1, how='all')
+    df = (
+            df
+                .replace('-666666666'  , np.nan)
+                .replace('-666666666.0', np.nan)
+                .replace( -666666666.0 , np.nan)
+                .replace('-222222222'  , np.nan)
+                .replace('-222222222.0', np.nan)
+                .replace( -222222222.0 , np.nan)
+                .replace( '-333333333' , np.nan)
+                .replace( -333333333.0 , np.nan)
+                .replace('-555555555'  , np.nan)
+                .replace( -555555555.0 , np.nan)
+                .replace('-999999999.0', np.nan)
+                .replace( -999999999.0 , np.nan)
+                .replace('-888888888.0', np.nan)
+                .replace( -888888888.0 , np.nan)
+                .replace('null', np.nan)
+                .dropna(axis=1, how='all')
+        )
 
     return df
 
@@ -156,17 +159,20 @@ def acs_match_county_to_mpo(df, params):
     if params['geo'] == 'Counties': # changed from params['geo'] to params['import_tab']
 
         print('Matching counties to their respective MPO...')
-
+        fips_rename = {'STATE':'State', 'STATEFP':'State FIPS', 'COUNTYFP':'County FIPS', 'COUNTYNAME':'County Name'}
+        
         df_inputs = pd.read_excel(FILE_INPUTS, sheet_name=params['import_tab'])
         df_fips = pd.read_excel(FILE_AREA, sheet_name='CountyFIPS', dtype={'STATEFP':str, 'COUNTYFP':str})
-        df_fips = df_fips.rename(columns={'STATE':'State', 'STATEFP':'State FIPS', 'COUNTYFP':'County FIPS', 'COUNTYNAME':'County Name'})
-        df_fips = df_fips[(df_fips['State'].isin(df_inputs['states'].values)) & (df_fips['County Name'].isin(df_inputs['counties'].values))]
+        df_fips = (
+                    df_fips[
+                            (df_fips['STATE'].isin(df_inputs['states'].values)) &
+                            (df_fips['COUNTYNAME'].isin(df_inputs['counties'].values))
+                        ]
+                        .rename(columns=fips_rename)
+                )
 
         df_mpo = df_fips[['County Name', 'MPO']]
         df = df.merge(df_mpo, on=['County Name'], how='left')
-
-        # dt_fips = df_fips[['State FIPS', 'County FIPS']].drop_duplicates().reset_index(drop=True).groupby('State FIPS')['County FIPS'].apply(list).to_dict()
-        # for key in list(dt_fips.keys()): dt_fips[key] = ",".join(dt_fips[key])
 
     return df
 
@@ -175,8 +181,11 @@ def acs_merge_vars_labels(df, params):
 
     print('Merging ACS common variable names (and user defined groups) onto their estimate IDs...')
 
-    df = pd.melt(df, id_vars = GEOID_CLEAN[params['geo']] + ['Year'], var_name='Estimate ID', value_name='Total')
-    df = df.dropna()
+    df = (
+            df
+                .melt(id_vars=GEOID_CLEAN[params['geo']] + ['Year'], var_name='Estimate ID', value_name='Total')
+                .dropna()
+        )
     df['Total'] = df['Total'].apply(pd.to_numeric)
     df['Year'] = df['Year'].astype(int)
     df = df.merge(params['df_vars'].rename(columns={'ID2':'Estimate ID'}), on=['Year', 'Estimate ID'], how='left')
@@ -228,8 +237,7 @@ def acs_cpi_adjust(df, params):
     if params['adjust_cpi']:
         print('Adjusting dollar estimates for inflation using the CPI...')
         df_cpi = pd.read_excel(FILE_CPI, sheet_name='BLS_West')
-        df_cpi = df_cpi[['Year', 'IAF_' + str(params['end_year'])]]
-        df = df.merge(df_cpi, on='Year', how='left')
+        df = df.merge(df_cpi[['Year', 'IAF_' + str(params['end_year'])]], on='Year', how='left')
         df['Total'] = round(df['Total']*df['IAF_' + str(params['end_year'])])
         df['MOE'  ] = round(df['MOE'  ]*df['IAF_' + str(params['end_year'])])
         df = df.drop(['IAF_' + str(params['end_year'])], axis=1)
@@ -264,12 +272,9 @@ def acs_merge_place_codes(df, params):
         df_2010 = df_2010.merge(df_codes2010.drop('Year', axis=1), on='Place ID', how='left')
         df_2020 = df_2020.merge(df_codes2020.drop('Year', axis=1), on='Place ID', how='left')
 
-        df = pd.concat([df_2020, df_2010])
+        df = pd.concat([df_2020, df_2010]).drop_duplicates()
 
-        df['NAME'] = df['NAME'].str.replace(' CDP, California' , '', regex=True)
-        df['NAME'] = df['NAME'].str.replace(' town, California', '', regex=True)
-        df['NAME'] = df['NAME'].str.replace(' city, California', '', regex=True)
-        df = df.drop_duplicates()
+        df['NAME'] = df['NAME'].str.replace(r"( city, California| CDP, California| town, California)$", '', regex=True)
 
         return df
     
@@ -284,7 +289,7 @@ def acs_merge_weights(df, params):
             weights_estimate = params['estimate'].replace('SUBJECT', 'ACS')
             file_weights = PATH_WEIGHTS / f'Total_{params['weight']} {params['geo']} {weights_estimate}.xlsx' # _ChamberStudy2026.xlsx
         else:
-            file_weights = PATH_WEIGHTS / f'Total_{params['weight']} {params['geo']} {params['estimate']}.xlsx' # _ChamberStudy2026.xlsx
+            file_weights = PATH_WEIGHTS / f'Total_{params['weight']} {params['geo']} {params['estimate']}.xlsx' # _ChamberStudyMission.xlsx
         df_weight = pd.read_excel(file_weights, sheet_name=GEO_SHEETS[params['geo']])
 
         if params['geo'] == 'MSA':
@@ -309,7 +314,7 @@ def acs_merge_weights(df, params):
                         ]
             choices = ["All", "American Indian or Alaska Native", "Asian", "Black or African American", "Hispanic or Latino",
                         "Native Hawaiian or other Pacific Islander", "White (NH)", "Some other race", "Two or more races"]
-            df_weight["Race/Ethnicity"] = np.select(conditions, choices)
+            df_weight["Race/Ethnicity"] = np.select(conditions, choices, default='no')
         df = df.merge(df_weight, on=[field_id, 'Year', 'Race/Ethnicity'], how='left').drop_duplicates()
 
         if params['indicator'] in ['Chamber_H_5', 'Chamber_H_7']:
@@ -408,7 +413,7 @@ def acs_calculate_unincorporated(df, params):
                 params['estimate'] = re.sub('DP', 'ACS', params['estimate'])
 
 
-            if params['indicator'] in ['Income_1', 'HSG_10', 'POPEMP_27', 'FARM_6', 'HSG_12']:
+            if params['indicator'] in ['Income_1', 'HSG_10', 'POPEMP_26', 'FARM_6', 'HSG_12']:
 
                 ## Need to include weighted average of unincorporated areas properly for things like income
                 # County Average Household Income = ((Unincorporated Average Household Income)*(Unincorporated Population) + (Incorporated Average Household Income)*(Incorporated Population)) / (County Population)
@@ -422,7 +427,7 @@ def acs_calculate_unincorporated(df, params):
                     est = 'Median Household Income'
                 if params['indicator'] == 'HSG_10':
                     est = 'Median Contract Rent'
-                if params['indicator'] == 'POPEMP_27':
+                if params['indicator'] == 'POPEMP_26':
                     est = 'Median Age'
                 if params['indicator'] == 'FARM_6':
                     est = 'Median Annual Earnings'
@@ -441,8 +446,11 @@ def acs_calculate_unincorporated(df, params):
                     cols = ['County Name', 'Year', 'Race/Ethnicity', 'Variable', est, 'Margin of Error'] # Include 'Variable'?
                 else:
                     cols = ['County Name', 'Year', 'Race/Ethnicity', 'Variable', est] # Include 'Variable'?
+                if 'Race/Ethnicity' not in df_counties.columns:
+                    df_counties['Race/Ethnicity']='All'
+                if 'Variable' not in df_counties.columns:
+                    df_counties['Variable']=est
                 df_counties = df_counties[cols].rename(columns={est:f'{est} County', 'Margin of Error':'MOE County'})
-
                 df_inc1 = df.groupby(['County Name', 'Year', 'Race/Ethnicity', 'Variable'], as_index=False, sort=False).apply(lambda x: acs_rollup(x, params))
                 df_inc1 = df_inc1.drop([params['weight']], axis=1).rename(columns={'Total':f'{est} Inc', 'MOE':'MOE Inc'})# Remove 'Variable' from drop?
                 file_cdp_pop = PATH_WEIGHTS / f'Total_{params['weight']} {params['geo']} {params['estimate']}.xlsx'
@@ -520,6 +528,7 @@ def acs_calculate_unincorporated(df, params):
                 df = pd.concat([df, df_uninc])
     
     df = df.reset_index(drop=True)
+    df['NAME'] = df['NAME'].str.replace(r"( city, California| CDP, California| town, California)$", '', regex=True)
 
     return df
 
@@ -861,13 +870,13 @@ def pums_cpi_adjust(df, params):
         print('Adjusting income estimates for inflation...')
 
         df_cpi = pd.read_excel(PATH_CONFIG0/'CPI_IAF.xlsx', sheet_name='BLS_West')
-        df_cpi = df_cpi[['Year', 'IAF_2024']]
+        df_cpi = df_cpi[['Year', 'IAF_2025']]
 
         df = df.merge(df_cpi, on='Year', how='left')
         cols = ['HINCP', 'ADJINC']
         df[cols] = df[cols].astype('float32')
-        df['HINCP'] = df['HINCP']*df['ADJINC']*df['IAF_2024']
-        df = df.drop(['IAF_2024', 'ADJINC'], axis=1)
+        df['HINCP'] = df['HINCP']*df['ADJINC']*df['IAF_2025']
+        df = df.drop(['IAF_2025', 'ADJINC'], axis=1)
 
     return df
 
@@ -885,7 +894,7 @@ def pums_assign_own_vs_rent(df, params, groups):
                         ( (df['OCPIP'] == 0) & (df['GRPIP']  > 0) )
                     ]
         choices = ['Housing data not available', 'N/A (GQ/vacant/not owned or being bought/occupied without rent payment/no household income)', 'Owner', 'Renter']
-        df["housing_type"] = np.select(conditions, choices)
+        df["housing_type"] = np.select(conditions, choices, default='no')
         conditions = [
                         (  (df['WGTP' ] ==  0) ),
                         (  (df['GRPIP'] ==  0) & (df['OCPIP'] == 0)),
@@ -894,7 +903,7 @@ def pums_assign_own_vs_rent(df, params, groups):
                         (  (df['GRPIP']  > 50) | (df['OCPIP']  > 50) )
                     ]
         choices = ['Housing data not available', 'N/A (GQ/vacant/not owned or being bought/occupied without rent payment/no household income)', 'Cost burden <=30%', 'Cost burden >30% to <=50%', 'Cost burden >50%']
-        df["housing_burden"] = np.select(conditions, choices)
+        df["housing_burden"] = np.select(conditions, choices, default='no')
         df = df.drop(['GRPIP', 'OCPIP'], axis=1)
         # groups = list(map(lambda x: x.replace('GRPIP', 'housing_type'  ), groups))
         # groups = list(map(lambda x: x.replace('OCPIP', 'housing_burden'), groups))
@@ -1023,10 +1032,10 @@ def pums_aggregate(df_census, params, weight, groups):
     group_puma, group_counties, group_msa, group_mpo = misc_groups()
 
     df_census.loc[df_census['MPO'].isna(), 'MPO'] = 'Unknown'
-    df_puma     = df_census.drop([                            'MSA_ID', 'MSA', 'County FIPS', 'County Name', 'SERIALNO'], axis=1).set_index(group_puma    ).drop_duplicates().reset_index()
-    df_counties = df_census.drop([       'PUMA', 'PUMA NAME', 'MSA_ID', 'MSA',                               'SERIALNO'], axis=1).set_index(group_counties).drop_duplicates().reset_index()
-    df_msa      = df_census.drop(['MPO', 'PUMA', 'PUMA NAME',                  'County FIPS', 'County Name', 'SERIALNO'], axis=1).set_index(group_msa     ).drop_duplicates().reset_index()
-    df_mpo      = df_census.drop([       'PUMA', 'PUMA NAME', 'MSA_ID', 'MSA', 'County FIPS', 'County Name', 'SERIALNO'], axis=1).set_index(group_mpo     ).drop_duplicates().reset_index()
+    df_puma     = df_census.drop([                            'MSA_ID', 'MSA', 'County FIPS', 'County Name', 'SERIALNO'], axis=1).set_index(group_puma    ).reset_index().drop_duplicates()
+    df_counties = df_census.drop([       'PUMA', 'PUMA NAME', 'MSA_ID', 'MSA',                               'SERIALNO'], axis=1).set_index(group_counties).reset_index().drop_duplicates()
+    df_msa      = df_census.drop(['MPO', 'PUMA', 'PUMA NAME',                  'County FIPS', 'County Name', 'SERIALNO'], axis=1).set_index(group_msa     ).reset_index().drop_duplicates()
+    df_mpo      = df_census.drop([       'PUMA', 'PUMA NAME', 'MSA_ID', 'MSA', 'County FIPS', 'County Name', 'SERIALNO'], axis=1).set_index(group_mpo     ).reset_index().drop_duplicates()
 
     if params['moe']:
         df_puma    .loc[df_puma    ['MOE'] < 0, 'MOE'] = np.nan
@@ -1168,13 +1177,21 @@ def pums_rename(params, groups, df_puma, df_counties, df_msa, df_mpo):
             groups_mpo = ['RAC1P', 'VEH']
         
         if params['moe']:
-            df_puma     = df_puma    [group_puma     + ['Year'] + groups + ['Total', 'Percent', 'MOE', 'MOE_ratio', 'Use for Reporting']]
-            df_counties = df_counties[group_counties + ['Year'] + groups + ['Total', 'Percent', 'MOE', 'MOE_ratio', 'Use for Reporting']]
-            df_msa      = df_msa     [group_msa      + ['Year'] + groups + ['Total', 'Percent', 'MOE', 'MOE_ratio', 'Use for Reporting']]
+            if params['pct']:
+                df_puma     = df_puma    [group_puma     + ['Year'] + groups + ['Total', 'Percent', 'MOE', 'MOE_ratio', 'Use for Reporting']]
+                df_counties = df_counties[group_counties + ['Year'] + groups + ['Total', 'Percent', 'MOE', 'MOE_ratio', 'Use for Reporting']]
+                df_msa      = df_msa     [group_msa      + ['Year'] + groups + ['Total', 'Percent', 'MOE', 'MOE_ratio', 'Use for Reporting']]
+            else:
+                df_puma     = df_puma    [group_puma     + ['Year'] + groups + ['Total', 'MOE', 'MOE_ratio', 'Use for Reporting']]
+                df_counties = df_counties[group_counties + ['Year'] + groups + ['Total', 'MOE', 'MOE_ratio', 'Use for Reporting']]
+                df_msa      = df_msa     [group_msa      + ['Year'] + groups + ['Total', 'MOE', 'MOE_ratio', 'Use for Reporting']]
             if params['indicator'] == 'Accessibility_3':
                 df_mpo = df_mpo[group_mpo + ['Year'] + groups_mpo + ['Total', 'Percent', 'MOE', 'MOE_ratio', 'Use for Reporting']]
             else:
-                df_mpo = df_mpo[group_mpo + ['Year'] + groups + ['Total', 'Percent', 'MOE', 'MOE_ratio', 'Use for Reporting']]
+                if params['pct']:
+                    df_mpo = df_mpo[group_mpo + ['Year'] + groups + ['Total', 'Percent', 'MOE', 'MOE_ratio', 'Use for Reporting']]
+                else:
+                    df_mpo = df_mpo[group_mpo + ['Year'] + groups + ['Total', 'MOE', 'MOE_ratio', 'Use for Reporting']]
 
     if not params['moe']:
         if params['sample'] == 'PUMS':
@@ -1423,6 +1440,8 @@ def lehd_main(df_census, params, df_fips=None):
 
 def set_workbook_name(params):
 
+    tag='mnr_output_AZ2'
+
     workbooks = []
 
     if params['sample'] == 'SUBJECT':
@@ -1432,6 +1451,12 @@ def set_workbook_name(params):
 
     if params['geo'] == 'PUMA':
         params['estimate'] = re.sub('ACS', 'PUMS', params['estimate'])
+
+        # workbooks.append(f"{params['indicator']} PUMA {params['estimate']}_{tag}.xlsx")
+        # workbooks.append(f"{params['indicator']} Counties {params['estimate']}_{tag}.xlsx")
+        # workbooks.append(f"{params['indicator']} MSA {params['estimate']}_{tag}.xlsx")
+        # workbooks.append(f"{params['indicator']} MPO {params['estimate']}_{tag}.xlsx")
+
         workbooks.append(f"{params['indicator']} PUMA {params['estimate']}.xlsx")
         workbooks.append(f"{params['indicator']} Counties {params['estimate']}.xlsx")
         workbooks.append(f"{params['indicator']} MSA {params['estimate']}.xlsx")
@@ -1458,6 +1483,7 @@ def write_about_master(df_census, params):
     params['start_year'] = df_census['Year'].min()
     params['end_year']   = df_census['Year'].max()
     params['estimate'] = re.sub('PUMS', 'ACS', params['estimate'])
+    params['estimate'] = re.sub('SUBJECT', 'ACS', params['estimate'])
 
 
     df_about = func.write_about(params)

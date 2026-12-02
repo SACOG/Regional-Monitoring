@@ -24,8 +24,9 @@ PATH_DATA = Path(yaml_file['Path_Data'])
 INDICATOR = Path(__file__).stem
 params = yaml_file[INDICATOR]
 
+PATH_RAC = Path(r'I:\Projects\Josh\Regional Monitoring\Task 9. Collect new data\Census\LEHD\LODES\RAC')
 
-FILE_LODES = Path(r'I:\Projects\Josh\Regional Monitoring') / 'LEHD_LODESmappings.xlsx'
+FILE_LODES = Path(r'I:\Projects\Josh\Regional Monitoring\Task 9. Collect new data\Census\LEHD\LODES') / 'LEHD_LODESmappings.xlsx'
 FILE_CW = Path(r'I:\Projects\Josh\Geospatial Data') / 'crosswalks' / 'Census_2020_BG_Jurisdiction.csv'
 
 BASE_YEAR = 2002
@@ -53,10 +54,16 @@ if __name__ == '__main__':
     list_df = []
 
     for year in tqdm(years):
-        url = f'https://lehd.ces.census.gov/data/lodes/LODES8/ca/rac/ca_rac_S000_JT00_{year}.csv.gz'
-        data = rhna.import_gz_from_url(url)
-        df = pd.read_csv(io.StringIO(data.decode('utf-8')))
-        df['Year'] = year
+
+        file_rac = PATH_RAC/f'LEHD_LODES_RAC_CA_S000_JT00_{year}.csv'
+        if file_rac.is_file():
+            df = pd.read_csv(file_rac)
+        else:
+            url = f'https://lehd.ces.census.gov/data/lodes/LODES8/ca/rac/ca_rac_S000_JT00_{year}.csv.gz'
+            data = rhna.import_gz_from_url(url)
+            df = pd.read_csv(io.StringIO(data.decode('utf-8')))
+            df['Year'] = year
+            df.to_csv(file_rac, index=False)
         
         df['block_group'] = df['h_geocode'].astype('str')
         df['block_group'] = df['block_group'].str[0:11]

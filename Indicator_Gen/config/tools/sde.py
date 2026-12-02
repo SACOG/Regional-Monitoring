@@ -68,7 +68,8 @@ sql_hospitals = """
             """
 sql_collisions = """
             SELECT
-                CASE_ID, ACCIDENT_YEAR, COUNTY, CITY,
+                CASE_ID, ACCIDENT_YEAR, COLLISION_TIME, COLLISION_DATE,
+                COUNTY, CITY,
                 ColSeverity, BikePed, DAC_EPC, SACOG,
                 NUMBER_KILLED, COUNT_SEVERE_INJ,
                 Shape.STAsBinary() AS geometry,

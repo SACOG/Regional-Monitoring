@@ -9,10 +9,8 @@ import urllib.request
 import json
 
 
-PATH_GIT = Path.home() / 'Documents' / 'Projects' / 'Regional-Monitoring' / 'Indicator_Gen'
-PATH_CODE    = PATH_GIT / 'Data' / 'Census'
-PATH_CONFIG0 = PATH_GIT / 'config'
-PATH_CONFIG  = PATH_CODE / 'config'
+
+PATH_CONFIG  = Path.home() / 'Documents' / 'Projects' / 'Regional-Monitoring' / 'Indicator_Gen' / 'Data' / 'Census' / 'config'
 PATH_CSV = PATH_CONFIG / 'step0' / 'csv'
 
 FILE_API = PATH_CONFIG / 'api_key.txt'

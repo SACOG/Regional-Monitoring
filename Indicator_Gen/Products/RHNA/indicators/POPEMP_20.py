@@ -62,6 +62,7 @@ if __name__ == '__main__':
 
     counties = df_counties['Geography'].unique()
 
+
     for county in counties:
         
         print('\n'*2)
@@ -88,6 +89,8 @@ if __name__ == '__main__':
                 , 'White (NH)': 'White (NH)'
             }
             df_plot['Race/Ethnicity'] = df_plot['Race/Ethnicity'].map(dt_eth_map)
+            df_plot['Percent of Households'] = round(df_plot['Percent']*100, 1)
+
 
             fig = rhna.make_fig(INDICATOR, params, df_plot, county, jurisdiction)
             rhna.plot_rhna(fig, county, jurisdiction, INDICATOR, params)

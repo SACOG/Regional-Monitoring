@@ -92,7 +92,7 @@ def get_widget(exp_draft, block_name):
     for wid in widgets:
         if block_name in exp_draft['widgets'][wid]['label']:
             widget = wid
-    
+
     return widget
 
 
@@ -106,29 +106,3 @@ def save_draft_exp_builder_app(exp_builder_app, exp_draft):
     exp_builder_app.save()
 
 
-
-
-# def update_last_updated_date(exp_draft, yaml_exp, theme, indicator):
-
-#     '''
-#     Updates local experience bulder draft object with today's date
-
-#     Inputs:
-#         exp_draft = fetched json object of the draft version of the regional indicators experience builder app
-#         yaml_exp = user defined yaml file that maps each theme/indicator combination to the respective default widget ID's (need to view the app in AGOL to figure this out)
-#         theme = Which page on the dashboard do you want to update?
-#         indicator = Which indicator on the selected theme page do you want to update?
-
-#     returns a python dictionary that represents the updated experience builder app
-#     '''
-
-#     # widget = yaml_exp[theme][indicator]['Source']
-#     text = exp_draft['widgets'][widget]['config']['text']
-#     today = date.today().strftime("%Y-%m-%d")
-    
-#     if "Last Updated:" not in text:
-#         raise ValueError("Unexpected text format — aborting update")
-
-#     exp_draft['widgets'][widget]['config']['text'] = re.sub(r"Last Updated: \d{4}-\d{2}-\d{2}", f"Last Updated: {today}", text)
-
-#     return exp_draft

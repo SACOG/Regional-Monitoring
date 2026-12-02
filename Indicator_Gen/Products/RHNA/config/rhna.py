@@ -215,9 +215,9 @@ def acs_import(indicator):
         path_counties = PATH_DATA / f'{indicator} Counties DP5.xlsx'
         path_mpo      = PATH_DATA / f'{indicator} MPO DP5.xlsx'
     else:
-        path_places   = PATH_DATA / f'{indicator} Places ACS5.xlsx'  
+        path_places   = PATH_DATA / f'{indicator} Places ACS5.xlsx'
         path_counties = PATH_DATA / f'{indicator} Counties ACS5.xlsx'
-        path_mpo      = PATH_DATA / f'{indicator} MPO ACS5.xlsx'     
+        path_mpo      = PATH_DATA / f'{indicator} MPO ACS5.xlsx'
     
     df_places   = pd.read_excel(path_places  , sheet_name='Places'  )
     df_counties = pd.read_excel(path_counties, sheet_name='Counties')
@@ -536,6 +536,10 @@ def sort_plot(df_plot, indicator, county, jurisdiction):
                 , 'White (NH)': 'White (NH)'
             }
             df_plot['Race/Ethnicity'] = df_plot['Race/Ethnicity'].map(var_map)
+            df_plot['sort'] = pd.Categorical(df_plot['Race/Ethnicity'], ['American Indian or<br>Alaska Native', 'Asian', 'Black or<br>African American',
+                                                                            'Hispanic or<br>Latino', 'Native Hawaiian or<br>other Pacific Islander',
+                                                                            'Other race or<br>multiple races', 'White (NH)'])
+            df_plot = df_plot.sort_values('Race/Ethnicity')
             if indicator == 'OVER_3':
                 df_plot = df_plot[df_plot['Geography']==jurisdiction]
         if indicator in ['POPEMP_21', 'OVER_4', 'OVER_5', 'LGFEM_3', 'SEN_1', 'SEN_3']:
@@ -576,12 +580,12 @@ def sort_plot(df_plot, indicator, county, jurisdiction):
             df_plot['Family Status'] = df_plot['Family Status'].map(var_map)
         if indicator in ['SEN_4', 'DISAB_1']:
             var_map = {
-                'With an ambulatory difficulty':'Ambulatory<br>Difficulty',
-                'With an independent living difficulty':'Independent Living<br>Difficulty',
-                'With a hearing difficulty':'Hearing<br>Difficulty',
-                'With a self-care difficulty':'Self-Care<br>Difficulty',
-                'With a cognitive difficulty':'Cognitive<br>Difficulty',
-                'With a vision difficulty':'Vision<br>Difficulty'
+                'Ambulatory Difficulty':'Ambulatory<br>Difficulty',
+                'Independent Living Difficulty':'Independent Living<br>Difficulty',
+                'Hearing Difficulty':'Hearing<br>Difficulty',
+                'Self-Care Difficulty':'Self-Care<br>Difficulty',
+                'Cognitive Difficulty':'Cognitive<br>Difficulty',
+                'Vision Difficulty':'Vision<br>Difficulty'
             }
             df_plot['Disability Type'] = df_plot['Disability Type'].map(var_map)
         if indicator == 'DISAB_5':
@@ -645,6 +649,8 @@ def sort_plot(df_plot, indicator, county, jurisdiction):
                 , 'High income': 'High'
             }
             df_plot['Income Bracket'] = df_plot['Income Bracket'].map(var_map)
+            df_plot['sort'] = pd.Categorical(df_plot['Income Bracket'], ['Acutely Low', 'Extremely Low', 'Very Low', 'Lower', 'Moderate', 'High'])
+            df_plot = df_plot.sort_values('sort').drop(columns=['sort'])
         if indicator == 'AFFH_3':
             var_map = {
                 'Population 5 years and over who speak english "well" or "very well"': 'Speak english "well" or "very well"'
@@ -669,6 +675,8 @@ def sort_plot(df_plot, indicator, county, jurisdiction):
 
 
 def make_fig(indicator, params, df_plot, county, jurisdiction):
+
+    df_plot = df_plot.fillna(0)
 
     params = params['plot']
 
@@ -923,65 +931,76 @@ def make_fig(indicator, params, df_plot, county, jurisdiction):
 
     df_plot = sort_plot(df_plot, indicator, county, jurisdiction)
 
-    if indicator in ['HSG_6', 'AFFH_5']:
-        text_limit=0
-    else:
+    # if indicator in ['HSG_6', 'AFFH_5', 'ELI_3', 'HSG_7', 'HSG_9']:
+    #     text_limit=0
+    # else:
+    #     text_limit=4
+    if params['bar']=='stacked':
         text_limit=4
-
+    else:
+        text_limit=0
     if params['text']:
         df_plot['text'] = np.where(df_plot[params['y']] >= text_limit, df_plot[params['y']].astype(str)+'%', '')
 
-
     # Line graphs
-    if params['line']:
-        if params['color']:
-            fig = px.line(df_plot, x=params['x'], y=params['y'], color=params['color'], color_discrete_map=color_discrete_map, markers=True)
-        else:
-            fig = px.line(df_plot, x=params['x'], y=params['y'], markers=True)
-            fig['data'][0]['line']['color']='#27AAE1'
-        if indicator == 'POPEMP_1':
-            range_min = df_plot[params['y']].min()-4
-            range_max = df_plot[params['y']].max()+4
-            range_diff = abs(range_max-range_min)
+    if params["line"]:
+
+        line_args = {"x": params["x"], "y": params["y"], "markers": True}
+        if params["color"]:
+            line_args["color"] = params["color"]
+            line_args["color_discrete_map"] = color_discrete_map
+
+        fig = px.line(df_plot, **line_args)
+
+        if not params["color"]:
+            fig.update_traces(line_color="#27AAE1")
+
+        if indicator == "POPEMP_1":
+            range_min = df_plot[params["y"]].min() - 4
+            range_max = df_plot[params["y"]].max() + 4
+            range_diff = range_max - range_min
             if range_diff <= 10:
-                dtick=1
-            elif (range_diff > 10) & (range_diff <= 50):
-                dtick=5
-            elif (range_diff > 50) & (range_diff <= 100):
-                dtick=10
-            elif (range_diff > 100) & (range_diff <= 200):
-                dtick=25
+                dtick = 1
+            elif range_diff <= 50:
+                dtick = 5
+            elif range_diff <= 100:
+                dtick = 10
+            elif range_diff <= 200:
+                dtick = 25
             else:
-                dtick=50
-            fig.update_yaxes(ticksuffix='%', dtick=dtick, range=[range_min, range_max])
-        if indicator in ['POPEMP_13', 'POPEMP_14']:
-            if df_plot[params['y']].max() > 2.2:
+                dtick = 50
+            fig.update_yaxes(ticksuffix="%", dtick=dtick, range=[range_min, range_max])
+        elif indicator in ["POPEMP_13", "POPEMP_14"]:
+            if df_plot[params["y"]].max() > 2.2:
                 fig.update_yaxes(dtick=1, range=[0, 3.25])
             else:
                 fig.update_yaxes(dtick=0.5, range=[0, 2.25])
-        if indicator == 'POPEMP_15':
-            fig.update_yaxes(ticksuffix='%', dtick=5, range=[0, 21])
-        if indicator != 'POPEMP_27':
-            fig.update_xaxes(dtick=2, range=[df_plot[params['x']].min()-0.5, df_plot[params['x']].max()+0.5])
+        elif indicator == "POPEMP_15":
+            fig.update_yaxes(ticksuffix="%", dtick=5, range=[0, 21])
+        if indicator != "POPEMP_26":
+            fig.update_xaxes(dtick=2, range=[df_plot[params["x"]].min() - 0.5, df_plot[params["x"]].max() + 0.5,],)
 
     # Bar graphs
-    if params['bar']:
-        if params['bar'] == 'stacked':
-            if params['text']:
-                fig = px.bar(df_plot, x=params['x'], y=params['y'], color=params['color'], color_discrete_map=color_discrete_map, text='text')
-            else:
-                fig = px.bar(df_plot, x=params['x'], y=params['y'], color=params['color'], color_discrete_map=color_discrete_map)
-        if params['bar'] == 'group':
-            if params['text']:
-                fig = px.bar(df_plot, x=params['x'], y=params['y'], color=params['color'], color_discrete_map=color_discrete_map, barmode='group', text='text')
-            else:
-                fig = px.bar(df_plot, x=params['x'], y=params['y'], color=params['color'], color_discrete_map=color_discrete_map, barmode='group')
-        if params['bar'] == 'simple':
-            fig = px.bar(df_plot, x=params['x'], y=params['y'])
-            fig.update_traces(marker_color='#27AAE1')
+    if params["bar"]:
+
+        bar_args = {"x": params["x"], "y": params["y"]}
+        if params["bar"] != "simple":
+            bar_args["color"] = params["color"]
+            bar_args["color_discrete_map"] = color_discrete_map
+        if params["text"]:
+            bar_args["text"] = "text"
+        if params["bar"] == "group":
+            bar_args["barmode"] = "group"
+
+        fig = px.bar(df_plot, **bar_args)
+
+        if params["bar"] == "simple":
+            fig.update_traces(marker_color="#27AAE1")
 
     if params['format'] == 'percent':
-        if indicator in ['POPEMP_1', 'POPEMP_15', 'HSG_6', 'HSG_7', 'HSG_9', 'OVER_3', 'OVER_4', 'SEN_4', 'DISAB_1', 'HOMELS_2', 'ELI_3', 'ELI_4', 'FARM_4', 'AFFH_5']:
+        if indicator in ['POPEMP_1', 'POPEMP_15', 'HSG_4', 'HSG_6', 'HSG_7', 'HSG_9', 'HSG_11'
+                            , 'OVER_1', 'OVER_3', 'OVER_4', 'SEN_4', 'LGFEM_4', 'AFFH_4'
+                            , 'DISAB_1', 'HOMELS_2', 'ELI_3', 'ELI_4', 'FARM_4', 'AFFH_5']:
             fig.update_yaxes(ticksuffix='%')
         else:
             fig.update_yaxes(dtick=25, ticksuffix='%', range=[0,102])
@@ -996,7 +1015,7 @@ def make_fig(indicator, params, df_plot, county, jurisdiction):
     if indicator == 'HOMELS_4':
         fig.update_layout(legend=dict(orientation="h", yanchor="bottom", y=-0.175,xanchor="right", x=0.75))
 
-    if indicator not in ['POPEMP_1', 'POPEMP_10', 'POPEMP_13', 'POPEMP_15', 'POPEMP_27', 'HSG_8', 'HSG_10', 'HOMELS_2', 'HOMELS_4', 'ELI_4', 'AFFH_5']:
+    if indicator not in ['POPEMP_1', 'POPEMP_10', 'POPEMP_13', 'POPEMP_15', 'POPEMP_26', 'HSG_8', 'HSG_10', 'HOMELS_2', 'HOMELS_4', 'ELI_3', 'ELI_4', 'AFFH_5']:
         fig.update_layout(legend={'traceorder': 'reversed'})
 
     fig.update_yaxes(showgrid=True, gridwidth=1, gridcolor='lightgrey')
@@ -1026,7 +1045,7 @@ def plot_rhna(fig, county, jurisdiction, indicator, params):
 
     if indicator in ['POPEMP_3', 'POPEMP_5', 'POPEMP_6', 'POPEMP_7', 'FARM_4',
                     'POPEMP_8', 'POPEMP_9', 'POPEMP_16', 'POPEMP_23', 'ELI_3',
-                    'POPEMP_24', 'POPEMP_27', 'HSG_2', 'HSG_3', 'HSG_7', 'HSG_9',
+                    'POPEMP_24', 'POPEMP_26', 'HSG_2', 'HSG_3', 'HSG_7', 'HSG_9',
                     'OVER_2', 'OVER_7', 'LGFEM_2', 'DISAB_2', 'HOMELS_4', 'AFFH_5',
                     'ELI_1', 'AFFH_3', 'FARM_2', 'LGFEM_1', 'SEN_2', 'RISK_1']:
         fig.update_layout(xaxis_title=None)
@@ -1039,7 +1058,7 @@ def plot_rhna(fig, county, jurisdiction, indicator, params):
         try:
             fig.write_image(file=file_png, engine='kaleido', scale=1, width=1000, height=500)
         except Exception as e:
-            e
+            print(e)
 
 
 
@@ -1121,7 +1140,7 @@ def export_rhna(county, jurisdiction, indicator, params, df_prod, df_pct=None):
             df_subtitle1 = pd.DataFrame([['' for _ in range(len(df_prod2.columns))]])
             if indicator in ['FARM_2', 'HOMELS_1']:
                 df_subtitle1.iloc[0, 0] = f'Total: {county} County'
-            elif indicator in ['HSG_11', 'RISK_1', 'POPEMP_28']:
+            elif indicator in ['HSG_11', 'RISK_1', 'POPEMP_27']:
                 df_subtitle1.iloc[0, 0] = f'Total: {jurisdiction}'
             elif 'Value' in params.keys():
                 df_subtitle1.iloc[0, 0] = f'Total: {params['Value']}' # TODO: make sure this is working correctly, i.e. "Total: Households" or "Total: Population" (or should it be "Total: Individuals")
@@ -1195,8 +1214,8 @@ def export_rhna(county, jurisdiction, indicator, params, df_prod, df_pct=None):
                                 cell.value = float(cell.value)
                                 cell.number_format = format_percent
                             else:
-                                if indicator in ['POPEMP_13', 'POPEMP_14', 'POPEMP_27', 'HSG_8', 'HSG_10', 'HSG_12']:
-                                    if indicator == 'POPEMP_27':
+                                if indicator in ['POPEMP_13', 'POPEMP_14', 'POPEMP_26', 'HSG_8', 'HSG_10', 'HSG_12']:
+                                    if indicator == 'POPEMP_26':
                                         cell.number_format = format_age
                                     elif indicator in ['HSG_8', 'HSG_10', 'HSG_12']:
                                         cell.number_format = format_dollars
@@ -1301,96 +1320,4 @@ def write_sup_table(df, indicator, county, jurisdiction):
         print()
         export_rhna_temp(county, jurisdiction, indicator)
 
-
-
-
-# def write_risk1_table(
-#     df: pd.DataFrame,
-#     workbook_path: Union[str, Path],
-#     sheet_name: str = "RISK_1",
-#     start_cell: str = "H3",
-#     *,
-#     include_header: bool = True,
-#     # include_index: bool = False,
-#     # clear_output_range: bool = False,
-#     # na_rep: Optional[str] = None,
-#     # save_as: Optional[Union[str, Path]] = None,
-# ) -> None:
-#     """
-#     Write a pandas DataFrame into an *existing* Excel workbook at a specific cell,
-#     without modifying anything else in the workbook except the cells written.
-
-#     Parameters
-#     ----------
-#     df : pd.DataFrame
-#         The DataFrame to write.
-#     workbook_path : str | Path
-#         Path to the existing workbook (e.g., "RHNA_Folsom.xlsx").
-#     sheet_name : str
-#         Name of the worksheet to write into (default: "RISK_1").
-#     start_cell : str
-#         Excel cell (e.g., "H3") where the top-left of the output table begins.
-#     include_header : bool
-#         If True, write column headers at the first row of the output.
-#     include_index : bool
-#         If True, write the DataFrame index as the first column.
-#     clear_output_range : bool
-#         If True, clears the target rectangle (header + data area) before writing.
-#         This prevents stale values if the new df is smaller than the old one.
-#     na_rep : str | None
-#         If provided, replaces NaN/None with this string.
-#     save_as : str | Path | None
-#         If provided, saves to a new file path instead of overwriting the original.
-
-#     Returns
-#     -------
-#     None
-#     """
-#     workbook_path = Path(workbook_path)
-#     if not workbook_path.exists():
-#         raise FileNotFoundError(f"Workbook not found: {workbook_path}")
-
-#     # Load workbook without destroying existing content
-#     wb = load_workbook(workbook_path)
-#     if sheet_name not in wb.sheetnames:
-#         raise ValueError(f"Sheet '{sheet_name}' not found. Available: {wb.sheetnames}")
-
-#     ws = wb[sheet_name]
-
-#     # Parse start cell
-#     col_letters, row = coordinate_from_string(start_cell)
-#     start_col = column_index_from_string(col_letters)
-#     start_row = row
-
-#     # Build the 2D values matrix to write
-#     out_df = df.copy()
-
-#     # # if na_rep is not None:
-#     #     out_df = out_df.where(out_df.notna(), na_rep)
-
-#     # if include_index:
-#     #     out_df = out_df.reset_index()
-
-#     values = []
-#     if include_header:
-#         values.append(list(out_df.columns))
-#     values.extend(out_df.to_numpy().tolist())
-
-
-#     # # Optionally clear only the rectangle we will write into
-#     # n_rows = len(values)
-#     # n_cols = 0 if n_rows == 0 else max(len(r) for r in values)
-#     # if clear_output_range and n_rows > 0 and n_cols > 0:
-#     #     for r in range(start_row, start_row + n_rows):
-#     #         for c in range(start_col, start_col + n_cols):
-#     #             ws.cell(row=r, column=c).value = None
-
-#     # Write values cell-by-cell (preserves everything else on the sheet)
-#     for r_offset, row_values in enumerate(values):
-#         for c_offset, val in enumerate(row_values):
-#             ws.cell(row=start_row + r_offset, column=start_col + c_offset).value = val
-
-#     # # Save (overwrite or save_as)
-#     # out_path = Path(save_as) if save_as else workbook_path
-#     wb.save(workbook_path)
 

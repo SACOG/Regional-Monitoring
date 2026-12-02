@@ -4,9 +4,12 @@
 This script converts the RHNA housing cycle excel data product from a Microsoft Excel '.xlsx' file to a Microsoft word '.docx' file
 The resulting word document only includes the tables and plots from each excel workbook
 The tables and plots are to be copied over to the final word document produced from running the '.py' file '4__doc.py'
+
+
+Code to replace nan and nan% values in the tables/plots doc
+
+
 '''
-
-
 
 
 # Workspace ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -35,27 +38,21 @@ PATH_PROD = Path.home() / 'Documents' / 'Projects' / 'Local' / 'RHNA' / 'Final P
 
 # Main ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-print('\n'*2)
 
 if __name__ == '__main__':
-
+    
+    print('\n'*2)
     dt_errors = {}
     
     for folder in PATH_PROD.iterdir():
-        print('\n'*2)
         county = folder.stem
-        print(county)
-        print('\n'*2)
+        print(f'\n\n{county}\n\n')
         path_county = PATH_PROD / county
         for folder in path_county.iterdir():
 
             jurisdiction = folder.stem
-            print('\n'*2)
-            print(jurisdiction)
+            print(f'\n\n{jurisdiction}')
             path_juris = path_county / jurisdiction
-
-            if jurisdiction != 'Yuba City':
-                continue
 
             file_doc    = path_juris / f'RHNA_{jurisdiction}_tables_and_plots.docx'
             file_wkbk   = path_juris / f'RHNA_{jurisdiction}.xlsx'
@@ -107,28 +104,10 @@ if __name__ == '__main__':
                     # time.sleep(2)
             
             doc.save(file_doc)
-
-
-
-
-# Part 2 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-
-'''
-Code to replace nan and nan% values in the tables/plots doc
-'''
-
-
-PATH_PROD = Path.home() / 'Documents' / 'Projects' / 'Local' / 'RHNA' / 'Final Products'
-print()
-
-
-if __name__ == '__main__':
-        
-    print('\n'*3)
-    print('Cleaning word doc file...')
-    print('\n'*3)
-    time.sleep(5)
+    
+    
+    print('\n\n\nCleaning word doc file...\n\n\n')
+    time.sleep(10)
 
     word_app = win32com.client.DispatchEx('Word.Application')
     word_app.Visible = False
@@ -139,10 +118,8 @@ if __name__ == '__main__':
     for folder in PATH_PROD.iterdir():
         # if folder.stem != 'Sacramento':
         #     continue
-        print()
         county = folder.stem
-        print(county)
-        print()
+        print(f'\n{county}\n')
         path_county = PATH_PROD / county
         for folder in path_county.iterdir():
             # if folder.stem not in ['Folsom']:
@@ -186,13 +163,15 @@ if __name__ == '__main__':
                 )
 
             except Exception as e:
-                print(e); traceback.print_exc(); print()
+                print(e)
+                traceback.print_exc()
+                print()
                 word_app.ActiveDocument.Close(SaveChanges=False)
 
             word_app.ActiveDocument.SaveAs(str(file_doc))
             word_app.ActiveDocument.Close(SaveChanges=False)
 
-breakpoint()
 
 # https://stackoverflow.com/questions/31553179/writing-a-pandas-dataframe-to-a-word-document-table-via-pywin32
 # https://baysconsulting.co.uk/generating-word-documents-using-a-template-in-python/
+

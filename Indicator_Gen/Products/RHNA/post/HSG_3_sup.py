@@ -25,13 +25,13 @@ if __name__ == '__main__':
     df_housing = pd.read_excel(FILE_HOUSING/'Cost_5 Places ACS5.xlsx',sheet_name='Places')
 
     df_housing = df_housing[
-        (df_housing['Year'] == 2023)
+        (df_housing['Year'] == 2024)
         & (df_housing['Race/Ethnicity'] == 'All')
     ]
     df_housing = df_housing[['County Name', 'NAME', 'Year', 'Variable', 'Households']]
 
     counties = df_housing['County Name'].unique()
-
+    
     for county in counties:
 
         print()

@@ -35,6 +35,16 @@ if __name__ == '__main__':
     df_places = df_places[['County Name', 'Geography', 'Disability Type',  'Population', 'Percent']].drop_duplicates()
     df_places = df_places.sort_values(['County Name', 'Geography', 'Percent'], ascending=[True, True, False]).reset_index(drop=True)
 
+    var_map = {
+        'With an ambulatory difficulty':'Ambulatory Difficulty',
+        'With an independent living difficulty':'Independent Living Difficulty',
+        'With a hearing difficulty':'Hearing Difficulty',
+        'With a self-care difficulty':'Self-Care Difficulty',
+        'With a cognitive difficulty':'Cognitive Difficulty',
+        'With a vision difficulty':'Vision Difficulty'
+    }
+    df_places['Disability Type'] = df_places['Disability Type'].map(var_map)
+
 
     counties = list(df_places['County Name'].unique())
 

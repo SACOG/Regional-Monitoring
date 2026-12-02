@@ -1,6 +1,6 @@
 Project: Monitoring and Reporting
 Indicator Name: Cost_6
-Export Location: Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Data\Vibrant and Inclusive Places\Development\Housing Cost\Cost_6 Housing Cost Burden
+Export Location: Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Products\Chamber Study Missions\2027\mnr_outputs
 Sample: PUMS
 Estimate: ACS5
 Geography: PUMA

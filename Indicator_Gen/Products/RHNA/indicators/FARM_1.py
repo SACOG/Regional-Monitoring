@@ -128,7 +128,7 @@ if __name__ == '__main__':
     df_sacog['Geography'] = 'SACOG Region'
 
     # Intersect schools file with CDP polygon file to get jurisdiction level enrollment totals
-    gdf_cdp = gpd.read_file(FILE_CDP)
+    gdf_cdp = gpd.read_file(FILE_CDP, engine='pyogrio')
     gdf_cdp = gdf_cdp[['GEOID', 'NAME', 'geometry']].rename(columns = {'GEOID':'place_id'})
     df_places = gpd.overlay(gdf_edu, gdf_cdp, how='intersection', keep_geom_type=False)
 

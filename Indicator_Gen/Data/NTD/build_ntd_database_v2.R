@@ -2,13 +2,10 @@
 
 
 
-## TODO:
-# Include all self transit operators as separate tab in the SACOG workbook, as opposed to a completely different workbook - CHECK
-# Include about page for state of good repair indicator
-# Remove pre-2015 years from cost-effectiveness and operating costs workbooks - CHECK
-# Include link to storymap on dashboard
-
-
+## TODO before running any code:
+# (1) Update the column names crosswalk configuration file
+# (2) Inflation Adjustion Factor needs to be updated every year `IAF_2025` to the latest year we have data for
+## Collect IAF data from BLS, sources in workbook
 
 rm(list = ls())
 gc()
@@ -35,7 +32,7 @@ library(here)
 ## File paths
 
 # git
-path_git <- file.path(here(), 'Indicator_Gen/Data/NTD')
+path_git <- file.path(here(), 'Regional-Monitoring/Indicator_Gen/Data/NTD')
 path_config <- file.path(path_git, 'config')
 source(file.path(path_config, 'functions.R'))
 
@@ -357,7 +354,7 @@ df_transit7 <- merge(df_transit1, df_transit4, by=c('Year', 'NTD ID', 'Agency', 
 df_transit7 <- merge(df_transit7, df_transit2, by=c('Year', 'NTD ID', 'Agency', 'Acronym', 'Peer Region', 'Transit Mode'))
 df_transit7 <- merge(df_transit7, df_transit5, by=c('Year', 'NTD ID', 'Agency', 'Acronym', 'Peer Region', 'Transit Mode'))
 
-file_cpi <- file.path(here(), 'Indicator_Gen', 'config', 'CPI_IAF.xlsx')
+file_cpi <- file.path(here(), 'Regional-Monitoring', 'Indicator_Gen', 'config', 'CPI_IAF.xlsx')
 df_cpi <- read_excel(file_cpi, sheet='CA') %>% setDT()
 cols_cpi <- c('Year', paste0('IAF_', as.character(df_transit7$Year %>% max())))
 df_cpi <- df_cpi[, cols_cpi, with=FALSE]
@@ -366,8 +363,8 @@ df_transit7 <- merge(df_transit7, df_cpi, by = 'Year', all.x = TRUE)
 df_transit7 <- df_transit7[`Year` > 2014]
 
 df_transit7[, ':='(
-  `Fare Adj` = `Fare Revenues`*`IAF_2024`,
-  `OpEx Adj` = `Total Operating Expenses`*`IAF_2024`
+  `Fare Adj` = `Fare Revenues`*`IAF_2025`,
+  `OpEx Adj` = `Total Operating Expenses`*`IAF_2025`
 )]
 
 df_transit7[, ':='(
@@ -388,7 +385,7 @@ df_transit7_sacog <- merge(df_transit1_sacog, df_transit4_sacog, by=c('Year', 'R
 df_transit7_sacog <- merge(df_transit7_sacog, df_transit2_sacog, by=c('Year', 'Region', 'Transit Mode'))
 df_transit7_sacog <- merge(df_transit7_sacog, df_transit5_sacog, by=c('Year', 'Region', 'Transit Mode'))
 
-file_cpi <- file.path(here(), 'Indicator_Gen', 'config', 'CPI_IAF.xlsx')
+file_cpi <- file.path(here(), 'Regional-Monitoring', 'Indicator_Gen', 'config', 'CPI_IAF.xlsx')
 df_cpi <- read_excel(file_cpi, sheet='CA') %>% setDT()
 cols_cpi <- c('Year', paste0('IAF_', as.character(df_transit7$Year %>% max())))
 df_cpi <- df_cpi[, cols_cpi, with=FALSE]
@@ -397,8 +394,8 @@ df_transit7_sacog <- merge(df_transit7_sacog, df_cpi, by = 'Year', all.x = TRUE)
 df_transit7_sacog <- df_transit7_sacog[`Year` > 2014]
 
 df_transit7_sacog[, ':='(
-  `Fare Adj` = `Fare Revenues`*`IAF_2024`,
-  `OpEx Adj` = `Total Operating Expenses`*`IAF_2024`
+  `Fare Adj` = `Fare Revenues`*`IAF_2025`, 
+  `OpEx Adj` = `Total Operating Expenses`*`IAF_2025`
 )]
 
 df_transit7_sacog[, ':='(
@@ -411,10 +408,10 @@ df_transit7_sacog[, ':='(
   `OpEx per VRH` = `Total Operating Expenses`/`VRH`
 )]
 
+file_transit7 = file.path(path_transit, glue("Transit_7 {ntd_indicators['Transit_7']}_Detailed.xlsx"))
+write_xlsx(list('Transit Operator' = df_transit7, 'SACOG Region' = df_transit7_sacog), file_transit7)
+
 df_transit7_sacog <- df_transit7_sacog[,.(`Year`, `Region`, `Transit Mode`, `Net cost per trip`)]
-
-
-
 
 
 # Average lifetime vehicle miles -----------------------------------------------------------------------------------------------------------
@@ -512,7 +509,6 @@ head(df_transit8)
 # write_xlsx(list('Data' = df_pop), file_pop)
 
 
-
 if(export==TRUE){
   
   paths = c(path_transit, path_server)
@@ -535,11 +531,6 @@ if(export==TRUE){
     write_xlsx(list('Transit Operator' = df_transit5, 'SACOG Region' = df_transit5_sacog), file_transit5)
     write_xlsx(list('Transit Operator' = df_transit6, 'SACOG Region' = df_transit6_sacog), file_transit6)
     write_xlsx(list('Transit Operator' = df_transit7, 'SACOG Region' = df_transit7_sacog), file_transit7)
-    write_xlsx(list('Transit Operator' = df_transit8, 'SACOG Region' = df_transit8_sacog), file_transit8)
-    
+    write_xlsx(list('Transit Operator' = df_transit8, 'SACOG Region' = df_transit8_sacog), file_transit8) 
   }
-  
 }
-
-
-

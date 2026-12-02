@@ -106,6 +106,7 @@ if __name__ == '__main__':
 
     df_chp['City'] = df_chp['City'].str.title()
     df_chp.loc[df_chp['City'] == 'Unincorporated Santa Cruz', 'City'] = 'Live Oak' # This needs a manual correction, seems like some manual checks are needed each time
+    df_chp.loc[df_chp['Name']=='1801 West Capitol', 'County'] = 'Yolo' # also needs manual correction
     df_chp.loc[~df_chp['City'].isin(df_area.NAME.unique()), 'City'] = 'Unincorporated'
 
     df_chp, df_places, df_counties, df_mpo = chp_clean(df_chp)

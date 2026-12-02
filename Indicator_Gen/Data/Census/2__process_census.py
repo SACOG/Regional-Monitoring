@@ -67,7 +67,7 @@ EXPORT=True
 MPO=True
 UNINCORPORATED=True
 
-ABOUT=True
+ABOUT=False
 UPDATE=False
 SERVER=False
 
@@ -102,6 +102,8 @@ if __name__ == '__main__':
 
     # Import requested data
     file_in = PATH_ORIG / pre.set_download_name(params)
+    # tag = '_AZ2'
+    # file_in = Path(str(file_in).replace('.csv', f'{tag}.csv'))
     df_census = pd.read_csv(file_in)
     display(df_census.head())
     print('\n'*2)

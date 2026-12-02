@@ -80,7 +80,7 @@ if __name__ == '__main__':
             df_pct  = df_chas_sub[df_chas_sub['name'] == jurisdiction].pivot_table(index='Housing Tenure', columns='Overcrowding Severity', values='Percent'   ).reset_index()
             
             df_plot = df_chas_sub[df_chas_sub['name'] == jurisdiction]
-            df_plot['Percent'] = round(df_plot['Percent']*100, 1)
+            df_plot['Percent of Households'] = round(df_plot['Percent']*100, 1)
 
             fig = rhna.make_fig(INDICATOR, params, df_plot, county, jurisdiction)
             rhna.plot_rhna(fig, county, jurisdiction, INDICATOR, params)

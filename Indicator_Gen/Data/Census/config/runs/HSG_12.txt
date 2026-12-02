@@ -1,10 +1,9 @@
 Project: RHNA
 Indicator Name: HSG_12
-Export Location: I:\Projects\Josh\RHNA\Data
-Folder: Median Gross Rent by Unit Size
+Export Location: Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Products\Small Data Requests\2026\TACnov10
 Sample: ACS
 Estimate: ACS5
-Geography: Places
+Geography: Counties
 Years Imported: 2024
-Import Tab: States
+Import Tab: Counties
 Margin of Error: Yes

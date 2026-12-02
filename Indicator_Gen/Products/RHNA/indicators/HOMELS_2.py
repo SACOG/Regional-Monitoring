@@ -30,6 +30,7 @@ if __name__ == '__main__':
     , 'White (NH)': 'White'
     , 'Some other race (NH)': 'Other race or multiple races'
     , 'Two or more races (NH)': 'Other race or multiple races'
+    , 'Other race or multiple races (NH)': 'Other race or multiple races'
     }
 
     counties_to_geographies_map = {
@@ -63,11 +64,11 @@ if __name__ == '__main__':
 
 
     files_to_geography = {
-        'CoC_PopSub_CoC_CA-503-2024_CA_2024':'Sacramento City and County'
-        , 'CoC_PopSub_CoC_CA-515-2024_CA_2024': 'Roseville, Rocklin/Placer County'
-        , 'CoC_PopSub_CoC_CA-521-2024_CA_2024': 'Davis, Woodland/Yolo County'
-        , 'CoC_PopSub_CoC_CA-524-2024_CA_2024': 'Yuba City & County/Sutter County'
-        , 'CoC_PopSub_CoC_CA-525-2024_CA_2024': 'El Dorado County'
+          'CoC_PopSub_CoC_CA-503-2025_CA_2025':'Sacramento City and County'
+        , 'CoC_PopSub_CoC_CA-515-2025_CA_2025': 'Roseville, Rocklin/Placer County'
+        , 'CoC_PopSub_CoC_CA-521-2025_CA_2025': 'Davis, Woodland/Yolo County'
+        , 'CoC_PopSub_CoC_CA-524-2025_CA_2025': 'Yuba City & County/Sutter County'
+        , 'CoC_PopSub_CoC_CA-525-2025_CA_2025': 'El Dorado County'
     }
 
     race_ethcnitiy_map = {
@@ -85,13 +86,13 @@ if __name__ == '__main__':
 
     list_df = []
     for file in tqdm(files):
-        df = pd.read_excel(file, skiprows=30)
+        df = pd.read_excel(file, skiprows=32)
 
         cols_to_keep = ['Unnamed: 2', 'Total']
         df = df[cols_to_keep].rename(columns={'Unnamed: 2':'Race/Ethnicity'})
 
         df = df.dropna()
-        df = df[df['Race/Ethnicity'] != 'Total']
+        df = df[df['Race/Ethnicity'].isin(race_ethcnitiy_map.keys())]
 
         df['Race/Ethnicity'] = df['Race/Ethnicity'].replace(race_ethcnitiy_map)
         df = df.groupby('Race/Ethnicity', as_index=False)['Total'].sum()

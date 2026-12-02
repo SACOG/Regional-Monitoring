@@ -1,9 +1,8 @@
 """
-Docstring for Indicator_Gen.Data.RITIS.combine_monthly_tables
 Author: Tenoru
 Date: December 2025
-This script calculates system-wide congestion metrics as well as tmc-level metrics for every MONTH available in the specified input directory(PATH IDRIVE) and saves them to csvs in the specified output directories.  
-If using this for Congestion 2 monthly indicator just run master_monthly.py instead.
+This script calculates system-wide congestion metrics as well as tmc-level metrics for every MONTH available in the specified input directory(PATH IDRIVE) and 
+saves them to csvs in the specified output directories.  
 """
 
 from pathlib import Path
@@ -265,14 +264,12 @@ for zip_path in zip_files:
     
     final = df_tmc[df_tmc['nhs'] > 0].copy()
     final = final.merge(ff_speeds, on='tmc', how='left')
-    final = final.merge(worst_stats[['tmc', 'havg_spd_worst4hrs', 'epochs_worst4hrs']], 
-                       on='tmc', how='left')
+    final = final.merge(worst_stats[['tmc', 'havg_spd_worst4hrs', 'epochs_worst4hrs']], on='tmc', how='left')
     final = final.merge(slowest, on='tmc', how='left')
     final = final.merge(epochs_night, on='tmc', how='left')
     
     # Fill missing values with -1.0 for metrics
-    metric_cols = ['ff_speed_art60thp', 'havg_spd_worst4hrs', 'slowest_hr', 
-                   'slowest_hr_speed', 'epochs_worst4hrs', 'epochs_slowest_hr', 'epochs_night']
+    metric_cols = ['ff_speed_art60thp', 'havg_spd_worst4hrs', 'slowest_hr', 'slowest_hr_speed', 'epochs_worst4hrs', 'epochs_slowest_hr', 'epochs_night']
     for col in metric_cols:
         if col in final.columns:
             final[col] = final[col].fillna(-1.0)

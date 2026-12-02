@@ -27,7 +27,16 @@ if __name__ == '__main__':
     df_hcd['JURS NAME'] = df_hcd['JURS NAME'].str.title()
 
     df_hcd.loc[df_hcd['JURS NAME'].str.contains('County'), 'JURS NAME'] = 'Unincorporated'
-
+    df_hcd = df_hcd.melt(id_vars=['COUNTY', 'JURS NAME'], var_name='Income Group', value_name='Number of Permits')
+    df_total = df_hcd.groupby(['COUNTY', 'JURS NAME'])['Number of Permits'].transform('sum')
+    df_hcd["Percent"] = df_hcd["Number of Permits"].div(df_total.where(df_total.ne(0))).fillna(0)
+    var_map = {
+        'ABOVE MOD PERMITS': 'Above Moderate',
+        'MOD PERMITS': 'Moderate',
+        'LI PERMITS': 'Low',
+        'VLI PERMITS': 'Very Low'
+    }
+    df_hcd['Income Group'] = df_hcd['Income Group'].map(var_map)
 
     counties = list(df_hcd['COUNTY'].unique())
 
@@ -46,19 +55,12 @@ if __name__ == '__main__':
             df_sub_juris = df_sub[df_sub['JURS NAME'] == jurisdiction]
             df_sub_juris = df_sub_juris.drop(['COUNTY', 'JURS NAME'], axis=1)
 
-            df_prod = df_sub_juris.copy()
-            df_prod = df_prod.T.reset_index()
-            df_prod.columns = ['Income Group', 'Number of Permits']
-            var_map = {
-                'ABOVE MOD PERMITS': 'Above Moderate',
-                'MOD PERMITS': 'Moderate',
-                'LI PERMITS': 'Low',
-                'VLI PERMITS': 'Very Low'
-            }
-            df_prod['Income Group'] = df_prod['Income Group'].map(var_map)
-            df_plot = df_prod.copy()
+            df_prod = df_sub_juris.drop(columns=['Percent'])
+            df_pct  = df_sub_juris.drop(columns=['Number of Permits'])
+            df_plot = df_pct.copy()
+            df_plot['Percent of Permits'] = round(df_plot['Percent']*100, 1)
 
             fig = rhna.make_fig(INDICATOR, params, df_plot, county, jurisdiction)
             rhna.plot_rhna(fig, county, jurisdiction, INDICATOR, params)
-            rhna.export_rhna(county, jurisdiction, INDICATOR, params, df_prod)
+            rhna.export_rhna(county, jurisdiction, INDICATOR, params, df_prod, df_pct)
 

@@ -169,8 +169,41 @@ ACS:
       Title: Cost Burden
       Description: 'An estimate for number of households by percent of income spent on housing.'
       Table(s): B25070, B25091
+
+
+SUBJECT:
+  Source:
+    Source: U.S. Census Bureau, American Community Survey (ACS), Subject Tables
+    Website: https://www.census.gov/acs/www/data/data-tables-and-tools/subject-tables/
+    Last Updated:
+  ACS5:
+    Estimate: 5-year estimates
+    Year(s): 2009-2024
+    Geography: Block group, census tract, census designated place, county, MSA, congressional district, and state legislative district
+    Notes: 'PUMS 5-Year estimates for 2022 are not available.\n
+        Key terms\n
+        Rolling Average: The data are reported in 5 year rolling averages. For example, 
+        the 2024 output is not the individual year of 2024, but the  year average of 2020-2024.\n
+        Users looking for single year results should use the separate 1 year ACS series.\n
+        Margin of Error: all ACS outputs are estimates. The downloadable data includes the margin of error statistics. Users should pay particular to the margin of error,\n
+        especially for smaller geographies and race/ethnicity groups with relatively less population.'
+  ACS1:
+    Estimate: 1-year estimates
+    Year(s): 2005-2024
+    Geography: Block group, census tract, census designated place, county, MSA, congressional district, and state legislative district
+    Notes: 'Key terms\n
+        The data are reported in yearly estimates. For example,
+        the 2024 output is for the individual year of 2024, not a 5 year average of 2020-2024.\n
+        Users looking for 5-year estimates should use the 5 year ACS series.\n
+        Margin of Error: all ACS outputs are estimates. The downloadable data includes the margin of error statistics. Users should pay particular to the margin of error,\n
+        especially for smaller geographies and race/ethnicity groups with relatively less population.'
+  Indicators:
+    POPEMP_26:
+      Title: Median Age
+      Description: An estimate for the median age in years for the total population.
+      Table(s): S0101
       
-      
+
 PUMS:
   Source:
     Source: U.S. Census Bureau, American Community Survey (ACS), Public Use Microdata Sample (PUMS)

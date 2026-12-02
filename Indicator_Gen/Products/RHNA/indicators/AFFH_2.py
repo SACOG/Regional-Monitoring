@@ -63,7 +63,7 @@ def scale_tracts_by_blocks(gdf_ct, gdf_blocks, gdf_cdp):
 
 if __name__ == '__main__':
 
-    gdf_tcac = gpd.read_file(FILE_OPP)
+    gdf_tcac = gpd.read_file(FILE_OPP, engine='pyogrio')
     gdf_tcac = gdf_tcac[gdf_tcac['county_name'].isin(['El Dorado', 'Placer', 'Sacramento', 'Sutter', 'Yuba', 'Yolo'])].reset_index(drop=True)
     df_tcac = gdf_tcac[['county_name', 'fips', 'oppcat']]
     display(df_tcac.head())
@@ -86,9 +86,9 @@ if __name__ == '__main__':
     ## Read in ACS population tract data
     ## Read in crosswalk from tracts to jurisdictions
 
-    gdf_blocks = gpd.read_file(GDB, layer=FC_BLOCKS)
-    gdf_ct  = gpd.read_file(FILE_TRACTS).to_crs("EPSG:2226")
-    gdf_cdp = gpd.read_file(FILE_JURISDICTIONS).to_crs("EPSG:2226")
+    gdf_blocks = gpd.read_file(GDB, layer=FC_BLOCKS, engine='pyogrio')
+    gdf_ct  = gpd.read_file(FILE_TRACTS, engine='pyogrio').to_crs("EPSG:2226")
+    gdf_cdp = gpd.read_file(FILE_JURISDICTIONS, engine='pyogrio').to_crs("EPSG:2226")
     gdf_ct_scaled = scale_tracts_by_blocks(gdf_ct, gdf_blocks, gdf_cdp)
 
     gdf_int = gpd.overlay(gdf_ct, gdf_cdp, how='intersection')

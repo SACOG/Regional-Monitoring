@@ -16,7 +16,7 @@ import sys
 
 sys.path.append(str(Path(__file__).parent.parent.parent.parent.parent/'config'))
 import functions as func
-import help
+import helpers
 
 sys.path.append(str(Path(__file__).parent.parent))
 import post
@@ -36,7 +36,7 @@ with open(FILE_API, 'r') as file:
 
 
 START_YEAR = 2005
-END_YEAR   = 2024
+END_YEAR   = 2025
 years_to_import = range(START_YEAR, END_YEAR+1)
 # years_to_import = [2000, 2010, 2020]
 
@@ -90,15 +90,11 @@ if __name__ == '__main__':
 
     if COUNTIES:
 
-        print()
-        print('Counties ------------------------------------------------------------------------------------------------------------------------')
-        print()
+        print('\nCounties ------------------------------------------------------------------------------------------------------------------------\n')
 
         start_time = time.time()
 
-        print()
-        print('Importing County FIPS codes...')
-        print()
+        print('\nImporting County FIPS codes...\n')
 
         # Use URL to county fips mapping table
         # Import county FIPS codes by state
@@ -127,27 +123,21 @@ if __name__ == '__main__':
             df_counties.to_csv(PATH_CSV / 'CountyFIPS.csv', index=False)
 
 
-        print()
-        print("Finished!!")
-        print(f"Process complete.  It took --- {round((time.time() - start_time)/60, 1)} minutes --- to update all County FIPS codes")
-        print()
+        print("\nFinished!!")
+        print(f"Process complete.  It took --- {round((time.time() - start_time)/60, 1)} minutes --- to update all County FIPS codes\n")
 
 
 
     if MSA:
 
-        print()
-        print('MSA ------------------------------------------------------------------------------------------------------------------------')
-        print()
+        print('\nMSA ------------------------------------------------------------------------------------------------------------------------\n')
 
 
         start_time = time.time()
 
         list_df_census = []
 
-        print()
-        print('Importing MSA codes for all states...')
-        print()
+        print('\nImporting MSA codes for all states...\n')
 
         for year in tqdm(years_to_import, position=0):
 
@@ -179,8 +169,7 @@ if __name__ == '__main__':
             list_df_census.append(df_msa)
 
 
-        print()
-        print('Concatenating all states together...')
+        print('\nConcatenating all states together...')
 
         df_msa = pd.concat(list_df_census)
 
@@ -211,7 +200,7 @@ if __name__ == '__main__':
         df_msa['Abbrv'] = df_msa['City'] + ', ' + df_msa['STATE']
 
         df_fips = pd.read_excel(FILE_AREA, sheet_name='CountyFIPS', dtype=str)
-        df_fips = help.clean_fips(df_fips)
+        df_fips = helpers.clean_fips(df_fips)
 
         df_fips = df_fips[['STATE', 'STATEFP']].drop_duplicates()
 
@@ -271,10 +260,8 @@ if __name__ == '__main__':
             df_msa.to_csv(PATH_CSV / 'MSAcodes.csv')
 
 
-        print()
-        print("Finished!!")
-        print(f"Process complete.  It took --- {round((time.time() - start_time)/60, 1)} minutes --- to update all MSA codes")
-        print()
+        print("\nFinished!!")
+        print(f"Process complete.  It took --- {round((time.time() - start_time)/60, 1)} minutes --- to update all MSA codes\n")
 
 
 
@@ -283,9 +270,7 @@ if __name__ == '__main__':
 
     if PLACES:
 
-        print()
-        print('Census Designated Places ------------------------------------------------------------------------------------------------------------------------')
-        print()
+        print('\nCensus Designated Places ------------------------------------------------------------------------------------------------------------------------\n')
 
 
         start_time = time.time()
@@ -293,9 +278,7 @@ if __name__ == '__main__':
 
         list_df_census = []
 
-        print()
-        print('Importing place IDs for all states...')
-        print()
+        print('\nImporting place IDs for all states...\n')
 
         for state in tqdm(states, position=0):
             for year in years_to_import:
@@ -328,7 +311,6 @@ if __name__ == '__main__':
                 list_df_census.append(df_cdp)
 
 
-        print()
         print('Concatenating all states together...')
 
         df_cdp = pd.concat(list_df_census)
@@ -342,10 +324,8 @@ if __name__ == '__main__':
             df_cdp.to_csv(PATH_CSV / 'CDPcodes.csv', index=False)
 
 
-        print()
-        print("Finished!!")
-        print(f"Process complete.  It took --- {round((time.time() - start_time)/60, 1)} minutes --- to update all Census Designated Places codes")
-        print()
+        print("\nFinished!!")
+        print(f"Process complete.  It took --- {round((time.time() - start_time)/60, 1)} minutes --- to update all Census Designated Places codes\n")
 
 
 
@@ -353,19 +333,14 @@ if __name__ == '__main__':
 
     if CD:
 
-        print()
-        print('Congressional Districts ------------------------------------------------------------------------------------------------------------------------')
-        print()
-
+        print('\nCongressional Districts ------------------------------------------------------------------------------------------------------------------------\n')
 
         start_time = time.time()
 
 
         list_df_census = []
 
-        print()
-        print('Importing Congressional Districts for all states...')
-        print()
+        print('\nImporting Congressional Districts for all states...\n')
 
         for year in tqdm(years_to_import, position=0):
             
@@ -393,9 +368,7 @@ if __name__ == '__main__':
 
             list_df_census.append(df_cd)
 
-
-        print()
-        print('Concatenating all states together...')
+        print('\nConcatenating all states together...')
 
         df_cd = pd.concat(list_df_census)
 
@@ -407,31 +380,19 @@ if __name__ == '__main__':
             df_cd.to_csv(PATH_CSV / 'CDcodes.csv')
 
 
-        print()
-        print("Finished!!")
-        print(f"Process complete.  It took --- {round((time.time() - start_time)/60, 1)} minutes --- to update all Congressional District codes")
-        print()
-
-
-
+        print("\nFinished!!")
+        print(f"Process complete.  It took --- {round((time.time() - start_time)/60, 1)} minutes --- to update all Congressional District codes\n")
 
 
 
 
     if SLDU:
 
-        print()
-        print('State Legislative Upper Districts ------------------------------------------------------------------------------------------------------------------------')
-        print()
-
-
-
+        print('\nState Legislative Upper Districts ------------------------------------------------------------------------------------------------------------------------\n')
 
         start_time = time.time()
 
-
-        print('Importing State Legislative Upper Districts for all states...')
-        print()
+        print('\nImporting State Legislative Upper Districts for all states...\n')
 
         list_df_states = []
 
@@ -473,8 +434,7 @@ if __name__ == '__main__':
                 list_df_states.append(df_state)
             except: pass
 
-        print()
-        print('Concatenating all states together...')
+        print('\nConcatenating all states together...')
 
         df_sldu = pd.concat(list_df_states)
         df_sldu  = df_sldu.sort_values(['Year', 'state', 'state legislative district (upper chamber)'], ascending = [False, True, True])
@@ -482,26 +442,22 @@ if __name__ == '__main__':
         if EXPORT:
             df_sldu.to_csv(PATH_CSV / 'SLDUcodes.csv')
 
-        print()
-        print("Finished!!")
-        print(f"Process complete.  It took --- {round((time.time() - start_time)/60, 1)} minutes --- State Legislative Upper District codes")
-        print()
+        print("\nFinished!!")
+        print(f"Process complete.  It took --- {round((time.time() - start_time)/60, 1)} minutes --- State Legislative Upper District codes\n")
 
 
 
     if SLDL:
 
-        print()
-        print('State Legislative Lower Districts ------------------------------------------------------------------------------------------------------------------------')
-        print()
+
+        print('\nState Legislative Lower Districts ------------------------------------------------------------------------------------------------------------------------\n')
 
 
 
         start_time = time.time()
 
 
-        print('Importing place IDs for all states...')
-        print()
+        print('\nImporting place IDs for all states...\n')
 
         list_df_states = []
 
@@ -546,8 +502,7 @@ if __name__ == '__main__':
                 list_df_states.append(df_state)
             except: pass
 
-        print()
-        print('Concatenating all states together...')
+        print('\nConcatenating all states together...')
 
         df_sldl = pd.concat(list_df_states)
         df_sldl = df_sldl.sort_values(['Year', 'state', 'state legislative district (lower chamber)'], ascending = [False, True, True])
@@ -556,11 +511,8 @@ if __name__ == '__main__':
         if EXPORT:
             df_sldl.to_csv(PATH_CSV / 'SLDLcodes.csv')
 
-
-        print()
-        print("Finished!!")
-        print(f"Process complete.  It took --- {round((time.time() - start_time)/60, 1)} minutes --- to update State Legislative Lower District codes")
-        print()
+        print("\nFinished!!")
+        print(f"Process complete.  It took --- {round((time.time() - start_time)/60, 1)} minutes --- to update State Legislative Lower District codes\n")
 
 
 

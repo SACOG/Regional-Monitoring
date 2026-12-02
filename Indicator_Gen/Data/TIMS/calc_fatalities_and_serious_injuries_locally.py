@@ -23,7 +23,9 @@ def import_collisions(sql_query):
 
     gdf_col = sde.sqlqry_to_gdf(sql_query)
     gdf_col = gdf_col[
-                        (gdf_col['SACOG']=='Yes')
+                        (gdf_col['SACOG']=='Yes') &
+                        (gdf_col['ACCIDENT_YEAR'] >= 2015) &
+                        (gdf_col['ACCIDENT_YEAR'] <= 2025)
                     ]
 
     print('Collisions Table: ')
@@ -70,7 +72,7 @@ def collision_rollup(gdf_col, geos):
                     .fillna(0)
                     .rename(columns={'num_fatalities':'Fatalities', 'num_serious_inj':'Serious injuries'})
             )
-        breakpoint()
+        # breakpoint()
         df_nm = (
             gdf_col[gdf_col['BikePed'].isin(['Bike', 'Ped'])]
                     .groupby(groupby_cols, as_index=False)
@@ -243,8 +245,6 @@ def export_safety_files(dfs, geo, sample_type, paths, categories):
 
     created_files = []
     
-    
-
     for path in paths:
         for category in categories:
             if category == "Collision Rates":
@@ -271,11 +271,11 @@ def export_safety_files(dfs, geo, sample_type, paths, categories):
             if path == PATH_SP:
                 output_dir = path / f"{indicator} {category}"
                 output_dir.mkdir(parents=True, exist_ok=True)
-                file_out = output_dir / f"{indicator} {geo} {sample_type}_TEST.xlsx"
+                file_out = output_dir / f"{indicator} {geo} {sample_type}_Local.xlsx"
             elif path == PATH_SERVER:
-                file_out = path / f"{indicator} {geo} {sample_type}_TEST.xlsx"
+                file_out = path / f"{indicator} {geo} {sample_type}_Local.xlsx"
             else:
-                file_out = path / f"{indicator} {geo} {sample_type}_TEST.xlsx"
+                file_out = path / f"{indicator} {geo} {sample_type}_Local.xlsx"
 
             print("Excel files exported here: " + str(file_out))
 
@@ -303,10 +303,9 @@ if __name__=='__main__':
     paths = [PATH_SP, PATH_SERVER]
 
     geos_map = {
-        'Jurisdiction': ['COUNTY', 'CITY'],
-        'County': ['COUNTY'],
-        'Region': ['REGION'],
-        'Statewide': ['STATEWIDE']
+        'Jurisdictions': ['COUNTY', 'CITY'],
+        'Counties': ['COUNTY'],
+        'Region': ['REGION']
     }
 
     gdf_col = import_collisions(sde.sql_collisions)
@@ -327,5 +326,10 @@ if __name__=='__main__':
                 paths=paths,
                 categories=categories,
             )
+
+
+## NOTE:
+# Craig is still cleaning the data
+# Noticed that some cities have collisions occuring in other counties
 
 

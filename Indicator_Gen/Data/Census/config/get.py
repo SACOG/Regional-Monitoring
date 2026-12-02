@@ -31,16 +31,16 @@ FILE_INPUTS = Path(__file__).parent / 'census.xlsx'
 
 
 GEO_ID = {
-    'Places'        : ['NAME', 'state', 'place']
-    , 'Block Groups': ['NAME', 'state', 'county', 'tract', 'block group']
-    , 'Tracts'      : ['NAME', 'state', 'county', 'tract']
-    , 'Counties'    : ['NAME', 'state', 'county']
-    , 'MSA'         : ['NAME', 'metropolitan statistical area/micropolitan statistical area']
-    , 'States'      : ['NAME', 'state']
-    , 'Congressional Districts': ['NAME', 'state', 'congressional district']
+    'Places'                             : ['NAME', 'state', 'place']
+    , 'Block Groups'                     : ['NAME', 'state', 'county', 'tract', 'block group']
+    , 'Tracts'                           : ['NAME', 'state', 'county', 'tract']
+    , 'Counties'                         : ['NAME', 'state', 'county']
+    , 'MSA'                              : ['NAME', 'metropolitan statistical area/micropolitan statistical area']
+    , 'States'                           : ['NAME', 'state']
+    , 'Congressional Districts'          : ['NAME', 'state', 'congressional district']
     , 'State Legislative Upper Districts': ['NAME', 'state', 'state legislative district (upper chamber)']
     , 'State Legislative Lower Districts': ['NAME', 'state', 'state legislative district (lower chamber)']
-    , 'National' : ['NAME', 'us']
+    , 'National'                         : ['NAME', 'us']
 }
 
 
@@ -72,10 +72,10 @@ def get_data(
 
     ## Construct URL
     df_url = df_urls[
-          (df_urls['Sample'   ] == params['sample'  ])
-        & (df_urls['Estimate' ] == params['estimate'])
-        & (df_urls['c_vintage'] == year    )
-        ]
+                        (df_urls['Sample'   ] == params['sample'  ])
+                        & (df_urls['Estimate' ] == params['estimate'])
+                        & (df_urls['c_vintage'] == year    )
+                ]
                   
 
     # Create rootpath and specify dataset type
@@ -89,42 +89,30 @@ def get_data(
     api_key_ = f"&key={api_key}"
     variables_ = variables
 
-    # Specify which params['geo'] to import
-    if params['geo'] == 'ZIP Codes':
-        location_ = '&for=zip%20code%20tabulation%20area:' + ZIPcode
-    if params['geo'] == 'Congressional Districts':
-        location_ = '&for=congressional%20district:*' + '&in=state:' + state
-    if params['geo'] == 'State Legislative Upper Districts':
-        location_ = '&for=state%20legislative%20district%20(upper%20chamber):*' + '&in=state:' + state
-    if params['geo'] == 'State Legislative Lower Districts':
-        location_ = '&for=state%20legislative%20district%20(lower%20chamber):*' + '&in=state:' + state
-    if params['geo'] == 'Places':
-        location_ = '&for=place:*' + '&in=state:' + state
-    if params['geo'] == 'Block Groups':
-        location_ = '&for=block%20group:*' + '&in=tract:*' + '&in=state:' + state + '&in=county:' + county
-    if params['geo'] == 'Tracts':
-        location_ = '&for=tract:*' + '&in=state:' + state + '&in=county:' + county
-    if params['geo'] == 'Counties':
-        if year == 'timeseries':
-            location_ = '&for=county:' + county + '&in=state:' + state + '&time=from 2000-Q1 to 2023-Q4'
-        else:
-            location_ = '&for=county:' + county + '&in=state:' + state
-            # location_ = '&for=county:*' + '&in=state:' + state
-    if params['geo'] == 'MSA':
-        if params['sample'] in ['LEHD']:
-            if year == 'timeseries':
-                location_ = '&for=metropolitan%20statistical%20area/micropolitan%20statistical%20area:' + str(msa) + '&in=state:' + state + '&time=from 2000-Q1 to 2025-Q4'
-            else:
-                location_ = '&for=metropolitan%20statistical%20area/micropolitan%20statistical%20area:' + str(msa) + '&in=state:' + state
-        else:
-            location_ = '&for=metropolitan%20statistical%20area/micropolitan%20statistical%20area:' + str(msa)
-            # location_ = '&for=metropolitan%20statistical%20area/micropolitan%20statistical%20area:*'
-    if params['geo'] == 'PUMA':
-        location_ =  '&for=public%20use%20microdata%20area:' + puma + '&in=state:' + state
-    if params['geo'] == 'States':
-        location_ = '&for=state:' + state
-    if params['geo'] == 'National':
-        location_ = '&for=us:*'
+    if year != 'timeseries':
+        locations_url = {
+            "ZIP Codes"                           : lambda: f"&for=zip%20code%20tabulation%20area:{ZIPcode}"
+            , "Congressional Districts"           : lambda: f"&for=congressional%20district:*&in=state:{state}"
+            , "State Legislative Upper Districts" : lambda: f"&for=state%20legislative%20district%20(upper%20chamber):*&in=state:{state}"
+            , "State Legislative Lower Districts" : lambda: f"&for=state%20legislative%20district%20(lower%20chamber):*&in=state:{state}"
+            , "Places"                            : lambda: f"&for=place:*&in=state:{state}"
+            , "Block Groups"                      : lambda: f"&for=block%20group:*&in=tract:*&in=state:{state}&in=county:{county}"
+            , "Tracts"                            : lambda: f"&for=tract:*&in=state:{state}&in=county:{county}"
+            , "Counties"                          : lambda: f"&for=county:{county}&in=state:{state}"
+            , "MSA"                               : lambda: f"&for=metropolitan%20statistical%20area/micropolitan%20statistical%20area:{msa}"
+            , "PUMA"                              : lambda: f"&for=public%20use%20microdata%20area:{puma}&in=state:{state}"
+            , "States"                            : lambda: f"&for=state:{state}"
+            , "National"                          : lambda: "&for=us:*",
+        }
+
+    if year == 'timeseries':
+        locations_url = {
+             "Counties" : lambda: f"&for=county:{county}&in=state:{state}&time=from 2000-Q1 to 2023-Q4"
+            , "MSA"     : lambda: f"&for=metropolitan%20statistical%20area/micropolitan%20statistical%20area:{msa}&time=from 2000-Q1 to 2025-Q4"
+        }
+
+    location_ = locations_url[params["geo"]]()
+
     
     ## Concatenate constructed URL
     request = f"{root_}{g_}{variables_}{location_}{api_key_}"
@@ -219,7 +207,7 @@ def prep_request_acs(df_inputs, params):
     else:
         list_vars = ['NAME'] + list(set(df_vars['ID2'].to_list()))
 
-    if params['sample'] in ['ACS', 'DP']:
+    if params['sample'] in ['ACS', 'DP', 'SUBJECT']:
         tables = df_vars['Table'].unique()
         print()
         print("Tables set to import:")
@@ -282,23 +270,23 @@ def prep_request_acs(df_inputs, params):
         params['df_vars']=df_vars
         params['df_fips']=df_fips
         params['dt_fips']=dt_fips
-        if params['sample'] in ['ACS', 'DP']:
+        if params['sample'] in ['ACS', 'DP', 'SUBJECT']:
             params['tables']=tables
     if params['import_tab'] == 'MSA':
         params['df_vars']=df_vars
         params['df_fips']=df_fips
         params['msa_to_import']=msa_to_import
-        if params['sample'] in ['ACS', 'DP']:
+        if params['sample'] in ['ACS', 'DP', 'SUBJECT']:
             params['tables']=tables
     if params['import_tab'] == 'States':
         params['df_vars']=df_vars
         params['df_fips']=df_fips
         params['states_to_import']=states_to_import
-        if params['sample'] in ['ACS', 'DP']:
+        if params['sample'] in ['ACS', 'DP', 'SUBJECT']:
             params['tables']=tables
     if params['import_tab'] == 'National':
         params['df_vars']=df_vars
-        if params['sample'] in ['ACS', 'DP']:
+        if params['sample'] in ['ACS', 'DP', 'SUBJECT']:
             params['tables']=tables
 
     return params
@@ -739,6 +727,9 @@ def get_subject(api_key, df_urls, params):
                                 
                 if params['import_tab'] == 'MSA':
                     try:
+                        msa_to_import = params['df_fips'][params['df_fips']['Year'] == year]
+                        msa_to_import = [str(msa) for msa in list(msa_to_import['MSA_ID'].values)]
+                        msa_to_import = ','.join(msa_to_import)
                         list_df_states.append(
                             get_data(df_urls        = df_urls
                                         , api_key   = api_key
@@ -1244,7 +1235,7 @@ def get_data_any(api_key, params):
     if params['geo'] == 'PUMA':
         df_census = get_pums(api_key, df_urls, params)
     if params['sample'] == 'SUBJECT':
-        df_census = get_subject(api_key, df_urls, params)
+        df_census = get_acs(api_key, df_urls, params)
     if params['sample'] == 'DP':
         df_census = get_dp(api_key, df_urls, params)
     if params['estimate'] == 'DEC':

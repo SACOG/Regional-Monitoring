@@ -1,6 +1,6 @@
-Project: Monitoring and Reporting
+Project: Peer Region Studies
 Indicator: Jobs_1
-Export Location: Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Data\Vibrant and Inclusive Places\Economy\Jobs\Jobs_1 Total
+Export Location: Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Products\Chamber Study Missions\2027\mnr_outputs
 Survey: SM
 Data Type: All Employees, in Thousands
 Employer Size: None

@@ -1,7 +1,6 @@
-Project: Monitoring and Reporting
+Project: Peer Region Studies
 Indicator: Labor_2
-Export Location: Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Data\Vibrant and Inclusive Places\Economy\Labor Force
-Folder: Unemployment
+Export Location: Sacramento Area Council of Governments\Regional Monitoring and Reporting - Documents\Products\Chamber Study Missions\2027\mnr_outputs
 Survey: LA
 Data Type: None
 Employer Size: None

@@ -19,8 +19,8 @@ print('\n'*3)
 if __name__ == '__main__':
 
 
-    indicators = ['Transit_1', 'Transit_2', 'Transit_4', 'Transit_5', 'Transit_6', 'Transit_7', 'Transit_8']
-    # indicators = ['Transit_1', 'Transit_2']
+    # indicators = ['Transit_1', 'Transit_2', 'Transit_4', 'Transit_5', 'Transit_6', 'Transit_7', 'Transit_8']
+    indicators = ['Transit_7']
 
     dt_ntd = {
             'Transit_1' : 'Service Hours',
@@ -44,13 +44,18 @@ if __name__ == '__main__':
         print(wkbook)
         # display(df)
 
-        year_start = df2['Year'].min()
-        year_end   = df2['Year'].max()
 
-        df_about = func.write_about(sample_type  = sample_type
-                                    , indicator  = indicator
-                                    , year_start = year_start
-                                    , year_end   = year_end)
+        params={
+            'indicator': indicator,
+            'sample': sample_type,
+            'start_year': df2['Year'].min(),
+            'end_year':  df2['Year'].max(),
+            'estiamte': None,
+            'geo': None,
+            'moe_thresh': None
+        }
+
+        df_about = func.write_about(params)
         # display(df_about)
 
         for path in paths:
